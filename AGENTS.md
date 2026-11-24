@@ -260,3 +260,7 @@ repositorio: se descargan a una carpeta temporal cuando hay que regenerar.
 - Pruebas en móvil real.
 - Aparcado a propósito: cuentas con correo, mapas históricos, otras proyecciones, flujos de
   migración y comercio. Ver `docs/`.
+
+## Vercel no compila lo que no se despliega
+
+`ignoreCommand` en `vercel.json` (24-nov-2026; los builds de Vercel se van a cobrar por minuto): un push que solo toca `docs/`, `.github/` o los `.md` de la raíz sale como despliegue CANCELADO y producción sigue en el anterior; es lo esperado. Compara con el último despliegue (`VERCEL_GIT_PREVIOUS_SHA`) y, si esa variable no llega, compila siempre. No excluir ahí nada que el build o la web lean; si se crea otra carpeta que no se despliega, añadirla. Regla general: un push al final del día o de la rama, no uno por cambio.

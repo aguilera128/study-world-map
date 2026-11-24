@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] || { echo \"Sin VERCEL_GIT_PREVIOUS_SHA: se compila\"; exit 1; }; echo \"Comparando con $VERCEL_GIT_PREVIOUS_SHA\"; git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':(exclude)docs' ':(exclude).github' ':(exclude,glob)*.md' && exit 0 || exit 1",
   "framework": "vite",
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
