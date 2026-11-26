@@ -256,6 +256,7 @@ const de: Record<string, string> = {
   'Velocidad media en superficie': 'Mittlere Geschwindigkeit an der Oberfläche',
   'Medida por satélite: media de 2011 a 2014 (OSCAR).': 'Per Satellit gemessen: Mittel von 2011 bis 2014 (OSCAR).',
   'Imagen de satélite': 'Satellitenbild',
+  'Dibujo a tinta': 'Tuschezeichnung',
   'Restablecer capas': 'Ebenen zurücksetzen',
   'Relieve': 'Relief',
   'Profundidad del mar': 'Meerestiefe',

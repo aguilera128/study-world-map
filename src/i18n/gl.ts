@@ -256,6 +256,7 @@ const gl: Record<string, string> = {
   'Velocidad media en superficie': 'Velocidade media na superficie',
   'Medida por satélite: media de 2011 a 2014 (OSCAR).': 'Medida por satélite: media de 2011 a 2014 (OSCAR).',
   'Imagen de satélite': 'Imaxe de satélite',
+  'Dibujo a tinta': 'Debuxo a tinta',
   'Restablecer capas': 'Restablecer as capas',
   'Relieve': 'Relevo',
   'Profundidad del mar': 'Profundidade do mar',

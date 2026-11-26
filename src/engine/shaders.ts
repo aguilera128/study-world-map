@@ -148,6 +148,7 @@ uniform sampler2D uSeabed; // profundidad real del mar (scripts/build-depth.py)
 uniform float uDepth;     // cuánto se distinguen el mar profundo y las aguas someras (0 = color plano)
 uniform sampler2D uShade; // relieve del fondo del mar, sombreado (scripts/build-seabed.py)
 uniform float uShadeAmt;  // cuánto se nota ese relieve (0 = fondo liso)
+uniform float uInk;       // 1 = capa «Dibujo a tinta»: ecuador nítido en tinta oscura
 varying vec2 vLonLat;
 varying vec3 vNormal;
 varying vec3 vToEye;
@@ -339,6 +340,10 @@ void main() {
     water *= 1.0 + uZones * (mod(band, 2.0) < 0.5 ? 0.09 : -0.09);
   }
   vec3 c = mix(water, uGrid, line * uGridAlpha);
+  if (uInk > 0.5 && uGridAlpha > 0.0) {
+    float eq = 1.0 - clamp(abs(vLonLat.y) / max(fwidth(vLonLat.y), 1e-6) * 0.72, 0.0, 1.0);
+    c = mix(c, vec3(0.09, 0.12, 0.16), eq * 0.86);
+  }
   gl_FragColor = vec4(shade(c, vNormal, vToEye, vGeo) + glint(vNormal, vToEye, vGeo, flow), 1.0);
 }
 `;
@@ -421,8 +426,43 @@ uniform sampler2D uLightsPatch; // las mismas luces con más detalle, de la zona
 uniform float uLightsPatchAmt;  // 0 = sin detalle
 uniform float uTime;
 uniform float uTwinkle;         // 0 = luces quietas (movimiento reducido)
+uniform float uInk;             // 1 = capa «Dibujo a tinta»: tramado a puntos sobre la tierra
+uniform float uGridOn;          // 1 = retícula visible (traza el ecuador también sobre la tierra en «Dibujo a tinta»)
 varying float vPhoto;
 varying float vTint;
+
+// Puntillismo técnico sobre la tierra: anillos de latitud con separación uniforme en toda la esfera
+// (sin deformarse en los polos ni cortarse en el antimeridiano) y dos escalas que se funden con el zoom.
+float stippleOctave(vec2 ll, float rows, float px) {
+  float dLat = 3.141592654 / rows;
+  float row = floor((ll.y + 1.570796327) / dLat);
+  float latC = (row + 0.5) * dLat - 1.570796327;
+  float cLat = max(cos(latC), 0.01);
+  float cols = max(1.0, floor(2.0 * rows * cLat + 0.5));
+  float dLon = 6.283185307 / cols;
+  float shift = mod(row, 2.0) * 0.5;
+  float col = floor(ll.x / dLon - shift + 0.5);
+  float lonC = (col + shift) * dLon;
+  vec2 cell = vec2(mod(col, cols), row);
+  float h = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+  float h2 = fract(sin(dot(cell, vec2(269.5, 183.3))) * 43758.5453);
+  vec2 jitter = (vec2(h, h2) - 0.5) * 0.28;
+  float dLonWrap = mod(ll.x - lonC + 3.141592654, 6.283185307) - 3.141592654;
+  vec2 delta = vec2(dLonWrap * cLat, ll.y - latC) / dLat - jitter;
+  float r = length(delta);
+  float radius = 0.13 + 0.05 * h;
+  float aa = max(px / dLat, 0.04);
+  return (1.0 - smoothstep(radius - aa, radius + aa, r)) * (0.45 + 0.55 * h2);
+}
+
+float stipple(vec2 ll, vec3 geo) {
+  float px = max(length(fwidth(geo)) * 0.7071, 1e-6);
+  float target = clamp(3.141592654 / (px * 6.5), 48.0, 2400.0);
+  float level = log2(target);
+  float lo = floor(level);
+  float f = fract(level);
+  return mix(stippleOctave(ll, exp2(lo), px), stippleOctave(ll, exp2(lo + 1.0), px), f);
+}
 
 // Centelleo de las luces, en dos escalas. La fina: cada celda de unos 2,5 km con su fase y sus dos
 // ritmos, de 0,7 a 3 segundos y sin relación entre ellos, para que no se note el ciclo, y con su
@@ -473,6 +513,14 @@ void main() {
     base = mix(base, photo.rgb * vTint, vPhoto * photo.a * uPhotoAmt);
   }
   vec3 c = base * mix(1.0, relief, uReliefAmt);
+  if (uInk > 0.5) {
+    float dots = stipple(vLonLat, vGeo);
+    c = mix(c, vec3(0.14, 0.19, 0.25) * vTint, dots * 0.34);
+    if (uGridOn > 0.5) {
+      float eq = 1.0 - clamp(abs(vLonLat.y) / max(fwidth(vLonLat.y), 1e-6) * 0.72, 0.0, 1.0);
+      c = mix(c, vec3(0.09, 0.12, 0.16), eq * 0.86);
+    }
+  }
   vec3 lit = shade(c, vNormal, vToEye, vGeo);
   if (uLightsAmt > 0.0) {
     // Las ciudades se encienden solo donde es de noche, y poco a poco al cruzar el crepúsculo: la

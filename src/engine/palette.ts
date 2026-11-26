@@ -309,3 +309,62 @@ export const TOON: Palette = {
   hover: '#fff36b',
   styles: NIGHT.styles.map((style, i) => (TOON_STYLES[i] ? { ...style, color: TOON_STYLES[i] } : style)),
 };
+
+/**
+ * Capa «Dibujo a tinta»: cartografía monocroma sobre papel claro, con los continentes tramados a
+ * puntos finos, costas y fronteras en tinta oscura y el globo recortado con un trazo nítido.
+ * Conserva los colores de acierto, ayuda, fallo, climas, densidad y dominio para que todas las
+ * funciones del atlas sigan leyéndose igual.
+ */
+const INK_STYLES: Record<number, string> = {
+  [Style.blank]: '#e0e6ee',
+  [Style.muted]: '#e7ecf2',
+  [Style.target]: '#1b2634',
+  // Mapa político en tonos grises muy próximos: la textura de puntos y las fronteras llevan el peso.
+  [Style.political]: '#dce3ec',
+  [Style.political + 1]: '#e2e7ef',
+  [Style.political + 2]: '#d7dfe9',
+  [Style.political + 3]: '#e0e5ed',
+  [Style.political + 4]: '#dae1ea',
+  [Style.political + 5]: '#e4e9f0',
+  [Style.ice]: '#eef2f6',
+  [Style.land]: '#dfe5ed',
+};
+
+export const INK: Palette = {
+  ...PAPER,
+  ocean: '#e8edf3',
+  grid: '#7a8796',
+  gridAlpha: 0.34,
+  glint: 0,
+  seaDepth: 0,
+  seaRelief: 0,
+  relief: 0,
+  stars: 0,
+  rim: '#f6f8fb',
+  rimAmount: 0.08,
+  rimPower: 3,
+  shadow: 0.94,
+  halo: '#141a22',
+  haloAlpha: 0,
+  haloOffset: [0, 0],
+  outline: '#141a22',
+  outlineAlpha: 1,
+  nightTint: '#1f2b3a',
+  nightDim: 0.62,
+  sheetShadow: '#141a22',
+  sheetShadowAlpha: 0.12,
+  line: '#1c242e',
+  linePhoto: '#1c242e',
+  linePlay: '#11161d',
+  lineEmph: '#0e1319',
+  river: '#49637a',
+  guide: '#141a22',
+  plate: '#5b4b7a',
+  wallTint: 0.82,
+  hover: '#c7d3e2',
+  hoverMix: 0.72,
+  hoverOwn: 0.45,
+  pulse: '#4a6482',
+  styles: PAPER.styles.map((style, i) => (INK_STYLES[i] ? { ...style, color: INK_STYLES[i] } : style)),
+};

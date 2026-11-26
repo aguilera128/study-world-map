@@ -257,6 +257,7 @@ const eu: Record<string, string> = {
   'Velocidad media en superficie': 'Batez besteko abiadura gainazalean',
   'Medida por satélite: media de 2011 a 2014 (OSCAR).': 'Satelite bidez neurtua: 2011tik 2014ra bitarteko batezbestekoa (OSCAR).',
   'Imagen de satélite': 'Satelite-irudia',
+  'Dibujo a tinta': 'Tintazko marrazkia',
   'Restablecer capas': 'Berrezarri geruzak',
   'Relieve': 'Erliebea',
   'Profundidad del mar': 'Itsasoaren sakonera',

@@ -39,7 +39,7 @@ const LAYER_GROUPS: { title: string; ids: LayerId[] }[] = [
   { title: t('Meteorología'), ids: ['weatherTemp', 'weatherCloud', 'weatherRain', 'weatherWind'] },
   { title: t('Espacio'), ids: ['satellites'] },
   { title: t('Líneas'), ids: ['grid', 'guides'] },
-  { title: t('Aspecto'), ids: ['satellite', 'glint', 'stars'] },
+  { title: t('Aspecto'), ids: ['satellite', 'ink', 'glint', 'stars'] },
 ];
 const REAL_TIME_LAYERS: LayerId[] = ['dayNight', 'sun', 'moon', 'you'];
 

@@ -10,7 +10,7 @@ import { useSatellites } from '../app/satellites';
 import type { Atlas } from '../atlas/atlas';
 import { takeMesh } from '../atlas/meshAsync';
 import { MapEngine, type PlanetLayer } from '../engine/MapEngine';
-import { PALETTES, TOON } from '../engine/palette';
+import { INK, PALETTES, TOON } from '../engine/palette';
 import { siderealAngle, sublunarPoint, subsolarPoint } from '../engine/sun';
 import { MASTERY_LABELS, mastery } from '../game/progress';
 import { score } from '../game/session';
@@ -185,7 +185,7 @@ function useOverlay(engine: MapEngine | null, key: string, url: string, on: bool
     const toon = useApp((s) => s.toon);
     const layers = useMemo(() => {
       const base = inGame ? gameLayers(chosenLayers, atlas.map) : chosenLayers;
-      return toon ? { ...base, satellite: false, relief: false, depth: false } : base;
+      return toon ? { ...base, satellite: false, ink: false, relief: false, depth: false } : base;
     }, [chosenLayers, inGame, atlas.map, toon]);
     const theme = useTheme();
     const reducedMotion = useReducedMotion();
@@ -306,10 +306,12 @@ function useOverlay(engine: MapEngine | null, key: string, url: string, on: bool
   const currentInfo = current && layers.currents ? CURRENTS.get(current.id) : undefined;
 
   // ── Sincronizar el motor con el estado ──
+  const ink = layers.ink && !toon;
   useEffect(() => {
-    engine?.setPalette(toon ? TOON : PALETTES[theme]);
+    engine?.setPalette(toon ? TOON : ink ? INK : PALETTES[theme]);
     engine?.setToon(toon);
-  }, [engine, theme, toon]);
+    engine?.setInk(ink);
+  }, [engine, theme, toon, ink]);
   useEffect(() => engine?.setMode(viewMode), [engine, viewMode]);
   useEffect(() => engine?.setReducedMotion(reducedMotion), [engine, reducedMotion]);
   useEffect(() => engine?.setPadding(pad), [engine, pad]);

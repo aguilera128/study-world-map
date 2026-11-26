@@ -298,6 +298,7 @@ export class MapEngine {
   private photoOutline = false;
   private playLines = false;
   private toon = false;
+  private ink = false;
   /** Detalle de la imagen de satélite: las teselas que hay puestas, la última vista y los turnos de espera. */
   private patchKey = '';
   private patchCanvas: HTMLCanvasElement | null = null;
@@ -363,8 +364,8 @@ export class MapEngine {
     uCutLon: { value: new Vector2(-20 * DEG, 70 * DEG) },
   };
   private readonly own = {
-    ocean: { uOcean: { value: new Vector3() }, uGrid: { value: new Vector3() }, uGridAlpha: { value: 0 }, uGlint: { value: 0 }, uSwell: { value: 0 }, uTime: { value: 0 }, uFlow: { value: null as Texture | null }, uFlowAmt: { value: 0 }, uFlowShow: { value: 0 }, uStreak: { value: 60 }, uZones: { value: 0 }, uSeabed: { value: null as Texture | null }, uDepth: { value: 0 }, uShade: { value: null as Texture | null }, uShadeAmt: { value: 0 } },
-    fill: { uRelief: { value: null as Texture | null }, uReliefAmt: { value: 0 }, uPhoto: { value: null as Texture | null }, uPhotoAmt: { value: 0 }, uPatch: { value: null as Texture | null }, uPatchBox: { value: new Vector4() }, uPatchAmt: { value: 0 }, uLights: { value: null as Texture | null }, uLightsAmt: { value: 0 }, uLightsPatch: { value: null as Texture | null }, uLightsPatchAmt: { value: 0 }, uTwinkle: { value: 1 } },
+    ocean: { uOcean: { value: new Vector3() }, uGrid: { value: new Vector3() }, uGridAlpha: { value: 0 }, uGlint: { value: 0 }, uSwell: { value: 0 }, uTime: { value: 0 }, uFlow: { value: null as Texture | null }, uFlowAmt: { value: 0 }, uFlowShow: { value: 0 }, uStreak: { value: 60 }, uZones: { value: 0 }, uSeabed: { value: null as Texture | null }, uDepth: { value: 0 }, uShade: { value: null as Texture | null }, uShadeAmt: { value: 0 }, uInk: { value: 0 } },
+    fill: { uRelief: { value: null as Texture | null }, uReliefAmt: { value: 0 }, uPhoto: { value: null as Texture | null }, uPhotoAmt: { value: 0 }, uPatch: { value: null as Texture | null }, uPatchBox: { value: new Vector4() }, uPatchAmt: { value: 0 }, uLights: { value: null as Texture | null }, uLightsAmt: { value: 0 }, uLightsPatch: { value: null as Texture | null }, uLightsPatchAmt: { value: 0 }, uTwinkle: { value: 1 }, uInk: { value: 0 }, uGridOn: { value: 1 } },
     wall: { uWallTint: { value: 0.7 } },
     weather: { uModel: { value: null as Texture | null }, uRain: { value: null as Texture | null }, uTemp: { value: 0 }, uCloud: { value: 0 }, uRainAmt: { value: 0 }, uWind: { value: 0 }, uInk: { value: new Vector3() } },
     stars: { uSidereal: { value: 0 }, uDpr: { value: 1 }, uStars: { value: 0 } },
@@ -745,6 +746,7 @@ export class MapEngine {
     this.own.ocean.uOcean.value.copy(vec3(p.ocean));
     this.own.ocean.uGrid.value.copy(vec3(p.grid));
     this.own.ocean.uGridAlpha.value = this.showGrid ? p.gridAlpha : 0;
+    this.own.fill.uGridOn.value = this.showGrid ? 1 : 0;
     this.own.ocean.uGlint.value = this.showGlint ? p.glint : 0;
     this.own.ocean.uDepth.value = this.showDepth && this.seabedReady ? p.seaDepth : 0;
     this.own.ocean.uShadeAmt.value = this.showDepth && this.shadeReady ? p.seaRelief : 0;
@@ -889,7 +891,7 @@ export class MapEngine {
   setToon(on: boolean) {
     this.toon = on;
     this.uniforms.uToon.value = on ? 1 : 0;
-    this.own.halo.uOutlineWidth.value = on ? 3.2 : 1;
+    this.own.halo.uOutlineWidth.value = on ? 3.2 : this.ink ? 1.55 : 1;
     // El fondo de dibujos sustituye a la Vía Láctea y gira como ella; las estrellas del catálogo se
     // quedan. Su imagen solo se pide la primera vez que se enciende.
     if (on && !this.toonSky.value) {
@@ -926,6 +928,15 @@ export class MapEngine {
     this.invalidate();
   }
 
+  /** Capa «Dibujo a tinta»: tramado a puntos sobre la tierra, ecuador nítido y contorno fino del globo. */
+  setInk(on: boolean) {
+    this.ink = on;
+    this.own.fill.uInk.value = on ? 1 : 0;
+    this.own.ocean.uInk.value = on ? 1 : 0;
+    this.own.halo.uOutlineWidth.value = this.toon ? 3.2 : on ? 1.55 : 1;
+    this.invalidate();
+  }
+
   /** Fronteras de partida: más contrastadas y algo más gruesas que las del mapa de consulta. */
   setPlayLines(on: boolean) {
     this.playLines = on;
@@ -939,6 +950,7 @@ export class MapEngine {
     this.showGlint = glint;
     this.showStars = stars;
     this.own.ocean.uGridAlpha.value = grid ? this.palette.gridAlpha : 0;
+    this.own.fill.uGridOn.value = grid ? 1 : 0;
     this.own.ocean.uGlint.value = glint ? this.palette.glint : 0;
     this.own.stars.uStars.value = stars ? this.palette.stars : 0;
     this.loadSky();

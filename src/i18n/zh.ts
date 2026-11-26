@@ -256,6 +256,7 @@ const zh: Record<string, string> = {
   'Velocidad media en superficie': '表层平均流速',
   'Medida por satélite: media de 2011 a 2014 (OSCAR).': '卫星测量：2011 至 2014 年的平均值（OSCAR）。',
   'Imagen de satélite': '卫星影像',
+  'Dibujo a tinta': '墨线绘图',
   'Restablecer capas': '重置图层',
   'Relieve': '地形',
   'Profundidad del mar': '海洋深度',

@@ -49,6 +49,7 @@ export const LAYERS = {
   tectonics: t('Placas y volcanes'),
   features: t('Montañas, ríos y mares'),
   satellite: t('Imagen de satélite'),
+  ink: t('Dibujo a tinta'),
   // el tiempo de ahora: se piden sus datos al encenderlas (./weather.ts)
   weatherTemp: t('Temperatura'),
   weatherCloud: t('Nubes'),
@@ -69,7 +70,7 @@ export type LayerId = keyof typeof LAYERS;
 export type Layers = Record<LayerId, boolean>;
 /** Capas que empiezan ocultas; las demás se ven salvo que se hayan quitado. */
 const WEATHER: LayerId[] = ['weatherTemp', 'weatherCloud', 'weatherRain', 'weatherWind'];
-const OFF_BY_DEFAULT: LayerId[] = ['satellite', 'climate', 'features', 'guides', 'currents', 'timezones', 'tectonics', 'population', ...WEATHER, 'satellites'];
+const OFF_BY_DEFAULT: LayerId[] = ['satellite', 'ink', 'climate', 'features', 'guides', 'currents', 'timezones', 'tectonics', 'population', ...WEATHER, 'satellites'];
 /**
  * Capas que se apartan durante una partida, las tenga puestas o no quien juega: tapan el mapa mudo
  * (la foto de satélite), lo llenan de líneas y rótulos (ríos, placas, corrientes, líneas
@@ -138,7 +139,14 @@ export const useSettings = create<SettingsState>()(
       setTheme: (theme) => set({ theme }),
       setViewMode: (viewMode) => set({ viewMode }),
       setRealTime: (realTime) => set({ realTime }),
-      setLayer: (id, on) => set((s) => ({ layers: { ...s.layers, [id]: on } })),
+      setLayer: (id, on) =>
+        set((s) => ({
+          layers: {
+            ...s.layers,
+            [id]: on,
+            ...(on && id === 'ink' ? { satellite: false } : on && id === 'satellite' ? { ink: false } : {}),
+          },
+        })),
       setSatGroup: (group, on) => set((s) => ({ satGroups: { ...s.satGroups, [group]: on } })),
       setSatOrbits: (satOrbits) => set({ satOrbits }),
       resetLayers: () => set({ layers: ALL_LAYERS, satGroups: SAT_GROUPS_ON, satOrbits: true }),

@@ -122,6 +122,20 @@ const ICONS: Record<LayerId, ReactNode> = {
       </g>
     </>
   ),
+  // Dibujo a tinta: el globo con trazo nítido, el ecuador y el tramado de puntos.
+  ink: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" {...fine} />
+      <circle cx="8.800" cy="7.800" r="0.900" {...solid} />
+      <circle cx="12" cy="7.200" r="0.900" {...solid} />
+      <circle cx="15.200" cy="8.400" r="0.900" {...solid} />
+      <circle cx="10.200" cy="10" r="0.900" {...solid} />
+      <circle cx="13.800" cy="14.200" r="0.900" {...solid} />
+      <circle cx="10.400" cy="15.400" r="0.900" {...solid} />
+      <circle cx="12.600" cy="17.100" r="0.900" {...solid} />
+    </>
+  ),
   // Reflejo del agua: el destello del Sol sobre las olas.
   glint: (
     <>
