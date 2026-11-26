@@ -55,5 +55,10 @@
     "vitest": "^5.1.0",
     "world-atlas": "^2.0.2",
     "world-countries": "^5.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "zod": ">=4.6.6"
+    }
   }
 }

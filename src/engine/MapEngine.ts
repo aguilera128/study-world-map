@@ -35,7 +35,7 @@ import type { MeshData } from '../atlas/mesh';
 import type { Bounds } from '../atlas/types';
 import { takeBitmap } from './bitmaps';
 import { CameraRig, MIN_HEIGHT, type Padding, type Pose, type ScreenPoint } from './camera';
-import { faintStarGeometry, fillGeometry, frameGeometry, lineGeometry, markerGeometry, oceanGeometry, quadGeometry, starGeometry, wallGeometry } from './geometry';
+import { fillGeometry, frameGeometry, lineGeometry, markerGeometry, oceanGeometry, quadGeometry, starGeometry, wallGeometry } from './geometry';
 import { FeatureLabels, type MapFeature } from './labels';
 import { rgb, Style, STYLE_COUNT, type Palette } from './palette';
 import { DEG, wrapLon } from './projection';
@@ -525,7 +525,6 @@ export class MapEngine {
     screen.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
     this.add(new Mesh(screen, this.material(SKY_VERT, SKY_FRAG, 0, { ...this.own.stars, uSky: this.skyTexture, uToonSky: this.toonSky, uSkyToon: this.skyToon }, sky)), -2);
     this.starMaterial = this.material(STAR_VERT, STAR_FRAG, 0, { ...this.own.stars, uTime: this.own.ocean.uTime }, sky);
-    this.add(new Points(starGeometry(new Date()), this.starMaterial), -1);
     const ocean = oceanGeometry();
     this.seaLite = this.material(OCEAN_VERT, OCEAN_FRAG, 0, this.own.ocean);
     this.sea = new Mesh(ocean, this.seaLite);
@@ -1565,7 +1564,7 @@ export class MapEngine {
     this.own.fill.uRelief.value ??= relief;
   }
 
-  /** Pide la textura de la Vía Láctea la primera vez que el cielo está a la vista (tema de noche, estrellas activas). */
+  /** Pide la textura de la Vía Láctea y los catálogos de estrellas la primera vez que el cielo está a la vista. */
   private loadSky() {
     if (this.skyTexture.value || !this.showStars || this.palette.stars <= 0) return;
     const galaxy = this.image('/data/milkyway.webp', () => this.invalidate());
@@ -1574,17 +1573,18 @@ export class MapEngine {
     galaxy.minFilter = LinearFilter;
     this.disposables.push(galaxy);
     this.skyTexture.value = galaxy;
-    // Y las estrellas débiles (decenas de miles: 440 KB), que con las brillantes del catálogo Yale
-    // llenan el fondo. Sin tarjeta gráfica no se piden: son demasiados puntos para dibujar a mano.
-    if (this.weak) return;
-    fetch('/data/stars.bin')
-      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(String(res.status)))))
-      .then((data) => {
-        if (this.disposed) return;
-        this.add(new Points(faintStarGeometry(data, new Date()), this.starMaterial), -1);
-        this.invalidate();
-      })
-      .catch(() => {});
+    const loadStars = (url: string) =>
+      fetch(url)
+        .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(String(res.status)))))
+        .then((data) => {
+          if (this.disposed) return;
+          this.add(new Points(starGeometry(data, new Date()), this.starMaterial), -1);
+          this.invalidate();
+        })
+        .catch(() => {});
+    // Estrellas brillantes (catálogo Yale: 50 KB) y, con aceleración gráfica, las débiles (Hipparcos: 440 KB).
+    void loadStars('/data/stars-bright.bin');
+    if (!this.weak) void loadStars('/data/stars.bin');
   }
 
   /** Gira el cielo: hora sidérea de Greenwich, en grados. */
