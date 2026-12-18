@@ -90,6 +90,7 @@ const zh: Record<string, string> = {
   '/privacidad/': '/zh/privacy/',
   '/cookies/': '/zh/cookies/',
   '/donar/': '/zh/donate/',
+  'Desarrollo: {autor}': '开发：{autor}',
   'Países y capitales': '国家和首都',
   'Aviso legal': '法律声明',
   Privacidad: '隐私',

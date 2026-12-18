@@ -90,6 +90,7 @@ const pt: Record<string, string> = {
   '/privacidad/': '/pt/privacidade/',
   '/cookies/': '/pt/cookies/',
   '/donar/': '/pt/doar/',
+  'Desarrollo: {autor}': 'Desenvolvimento: {autor}',
   'Países y capitales': 'Países e capitais',
   'Aviso legal': 'Aviso legal',
   Privacidad: 'Privacidade',

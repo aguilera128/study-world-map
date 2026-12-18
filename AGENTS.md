@@ -16,7 +16,7 @@ Este fichero recoge lo que hay que saber para tocar el proyecto sin romper nada.
 - **Antes de dar algo por terminado:** `pnpm typecheck`, `pnpm test` y `VERCEL=1 pnpm build`
   (el build de Vercel falla si faltan los datos del titular, que salen de variables de entorno).
 - **Código abierto (AGPL-3.0).** Nada propio de un despliegue va en el repositorio: el dominio, el
-  correo, el enlace de donación, el contenedor de Tag Manager, el almacén de teselas y los datos del
+  correo, el enlace de donación, la web del autor, el contenedor de Tag Manager, el almacén de teselas y los datos del
   titular salen de variables de entorno (`.env.example`; las leen `scripts/data/sitio.mjs`,
   `vite.config.ts` y `src/app/site.ts`). Sin valor, lo que depende de cada una se apaga. `index.html`
   y `scripts/data/llms.txt` llevan `%VITE_SITE_URL%`; `public/robots.txt` y `public/llms.txt` se generan.

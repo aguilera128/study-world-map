@@ -21,6 +21,7 @@ export default {
     mapa: 'Mapa interativo',
     paises: 'Países e capitais',
     donar: 'Doar',
+    desarrollo: (autor) => `Desenvolvimento: ${autor}`,
     avisoLegal: 'Aviso legal',
     privacidad: 'Privacidade',
     cookies: 'Cookies',

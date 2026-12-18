@@ -22,6 +22,7 @@ export default {
     mapa: '互动地图',
     paises: '国家和首都',
     donar: '捐助',
+    desarrollo: (autor) => `开发：${autor}`,
     avisoLegal: '法律声明',
     privacidad: '隐私',
     cookies: 'Cookie',

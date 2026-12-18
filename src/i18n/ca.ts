@@ -91,6 +91,7 @@ const ca: Record<string, string> = {
   '/privacidad/': '/ca/privacitat/',
   '/cookies/': '/ca/galetes/',
   '/donar/': '/ca/donar/',
+  'Desarrollo: {autor}': 'Desenvolupament: {autor}',
   'Países y capitales': 'Països i capitals',
   'Aviso legal': 'Avís legal',
   Privacidad: 'Privacitat',

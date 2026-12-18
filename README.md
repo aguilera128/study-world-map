@@ -71,6 +71,7 @@ with no value, whatever depends on a variable is switched off. `.env.local` is n
 | `VITE_SITE_URL` | Public URL (canonical, hreflang, sitemap, robots.txt) | `http://localhost:5173` |
 | `VITE_CONTACT_EMAIL` | Contact address and the "report a bug" links | Those links are hidden |
 | `VITE_DONATE_URL` | Donation link | No donation page or button |
+| `VITE_AUTHOR_URL` | Your own website, linked in the footer | No author link |
 | `VITE_GTM_ID` | Google Tag Manager container | No analytics and no cookie banner |
 | `VITE_TILE_STORE` | Store with the detail tiles (satellite image, night lights) | Only the overview image |
 | `TITULAR_NOMBRE`, `TITULAR_NIF`, `TITULAR_DOMICILIO` | Site owner's name, tax ID and address for the legal notice | Shown as "PENDIENTE"; the Vercel build fails |

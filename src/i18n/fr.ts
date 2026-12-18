@@ -90,6 +90,7 @@ const fr: Record<string, string> = {
   '/privacidad/': '/fr/confidentialite/',
   '/cookies/': '/fr/cookies/',
   '/donar/': '/fr/faire-un-don/',
+  'Desarrollo: {autor}': 'Développement : {autor}',
   'Países y capitales': 'Pays et capitales',
   'Aviso legal': 'Mentions légales',
   Privacidad: 'Confidentialité',

@@ -20,6 +20,7 @@ export default {
     mapa: 'Mappa interattiva',
     paises: 'Paesi e capitali',
     donar: 'Dona',
+    desarrollo: (autor) => `Sviluppo: ${autor}`,
     avisoLegal: 'Note legali',
     privacidad: 'Privacy',
     cookies: 'Cookie',

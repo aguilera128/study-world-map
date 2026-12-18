@@ -125,6 +125,7 @@ valor, lo que depende de cada una se apaga. `.env.local` no va al repositorio.
 | `VITE_SITE_URL` | Dirección pública (canonical, hreflang, sitemap, robots.txt) | `http://localhost:5173` |
 | `VITE_CONTACT_EMAIL` | Correo de contacto e «informar de un error» | No salen esos enlaces |
 | `VITE_DONATE_URL` | Enlace de donación | No hay página ni botón de donar |
+| `VITE_AUTHOR_URL` | Tu web, enlazada en el pie | No hay enlace al autor |
 | `VITE_GTM_ID` | Contenedor de Google Tag Manager | No hay analítica ni aviso de cookies |
 | `VITE_TILE_STORE` | Almacén de las teselas de detalle (satélite y luces) | Se ve la imagen general |
 | `TITULAR_NOMBRE`, `TITULAR_NIF`, `TITULAR_DOMICILIO` | Titular del sitio en el aviso legal | Salen como «PENDIENTE»; el build de Vercel falla |

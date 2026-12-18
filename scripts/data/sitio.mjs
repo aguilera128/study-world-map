@@ -27,6 +27,9 @@ export const TITULAR = {
 /** Enlace de donación (paypal.me/… o similar). Vacío: no hay página ni enlaces de donación. */
 export const DONAR_URL = env('VITE_DONATE_URL');
 
+/** La web de quien ha hecho este despliegue: sale enlazada en el pie. Vacío o sin http(s): no hay enlace. */
+export const AUTOR_URL = /^https?:\/\//.test(env('VITE_AUTHOR_URL')) ? env('VITE_AUTHOR_URL') : '';
+
 /** Contenedor de Google Tag Manager (GTM-…). Vacío: no hay analítica ni aviso de cookies. */
 export const GTM_ID = env('VITE_GTM_ID');
 

@@ -22,7 +22,7 @@ import { legalPages, legalRuta } from './data/legales.mjs';
 import { IDIOMAS as PAGINAS } from './data/idiomas/index.mjs';
 import { MAPAS } from './data/mapas/index.mjs';
 import { textosDe } from './data/mapas/plantillas.mjs';
-import { DONAR_URL, GTM_ID, SITE, TITULAR } from './data/sitio.mjs';
+import { AUTOR_URL, DONAR_URL, GTM_ID, SITE, TITULAR } from './data/sitio.mjs';
 import { COUNTRY_MAPS } from '../src/game/countryMaps.ts';
 
 const atlas = JSON.parse(readFileSync('public/data/atlas.json', 'utf8'));
@@ -164,6 +164,7 @@ ${DONAR_URL ? `        <a href="${legalRuta(lang, 'donar')}">${T.pie.donar}</a>
         <a href="${legalRuta(lang, 'cookies')}">${T.pie.cookies}</a>
         <a href="#cookies">${T.pie.configurar}</a>
 ${CONTACTO ? `        <a href="mailto:${CONTACTO}?subject=${encodeURIComponent('Study World Map: error')}">${T.pie.error}</a>
+` : ''}${AUTOR_URL ? `        <a href="${AUTOR_URL.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" rel="noopener">${T.pie.desarrollo(AUTOR_URL.replace(/^https?:\/\/(www\.)?/, '').replace(/[/?#"<>&].*$/, ''))}</a>
 ` : ''}      </nav>${
         others.length
           ? `\n      <nav aria-label="${T.pie.idiomas}">\n${others.map(([l, p]) => `        <a href="${p}" hreflang="${l}" lang="${l}">${PAGINAS[l].nombre}</a>`).join('\n')}\n      </nav>`

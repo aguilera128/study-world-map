@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { formatGrade, plural } from '../app/format';
 import { rankingOf } from '../app/ranking';
-import { ANALYTICS, CONTACT_EMAIL, DONATE } from '../app/site';
+import { ANALYTICS, AUTHOR_HOST, AUTHOR_URL, CONTACT_EMAIL, DONATE } from '../app/site';
 import { bestFor, useApp, useMapDef, useProgress, useSettings } from '../app/store';
 import { answerLabel, modeDef, modesOf, resolveScope, type ModeId } from '../game/config';
 import { currentStreak, dailyConfig, dailyKey } from '../game/daily';
@@ -321,6 +321,14 @@ export function HomePanel() {
             >
               {t('Configurar cookies')}
             </button>
+          </>
+        )}
+        {AUTHOR_URL && (
+          <>
+            {' · '}
+            <a href={AUTHOR_URL} rel="noopener" className="underline hover:text-ink">
+              {t('Desarrollo: {autor}', { autor: AUTHOR_HOST })}
+            </a>
           </>
         )}
         {CONTACT_EMAIL && (

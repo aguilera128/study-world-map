@@ -22,6 +22,7 @@ export default {
     mapa: 'Mapa interaktiboa',
     paises: 'Herrialdeak eta hiriburuak',
     donar: 'Dohaintza egin',
+    desarrollo: (autor) => `Garapena: ${autor}`,
     avisoLegal: 'Lege-oharra',
     privacidad: 'Pribatutasuna',
     cookies: 'Cookieak',

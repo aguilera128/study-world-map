@@ -91,6 +91,7 @@ const eu: Record<string, string> = {
   '/privacidad/': '/eu/pribatutasuna/',
   '/cookies/': '/eu/cookieak/',
   '/donar/': '/eu/dohaintza/',
+  'Desarrollo: {autor}': 'Garapena: {autor}',
   'Países y capitales': 'Herrialdeak eta hiriburuak',
   'Aviso legal': 'Lege-oharra',
   Privacidad: 'Pribatutasuna',

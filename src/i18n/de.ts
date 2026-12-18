@@ -90,6 +90,7 @@ const de: Record<string, string> = {
   '/privacidad/': '/de/datenschutz/',
   '/cookies/': '/de/cookies/',
   '/donar/': '/de/spenden/',
+  'Desarrollo: {autor}': 'Entwicklung: {autor}',
   'Países y capitales': 'Länder und Hauptstädte',
   'Aviso legal': 'Impressum',
   Privacidad: 'Datenschutz',

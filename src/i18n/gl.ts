@@ -90,6 +90,7 @@ const gl: Record<string, string> = {
   '/privacidad/': '/gl/privacidade/',
   '/cookies/': '/gl/cookies/',
   '/donar/': '/gl/doar/',
+  'Desarrollo: {autor}': 'Desenvolvemento: {autor}',
   'Países y capitales': 'Países e capitais',
   'Aviso legal': 'Aviso legal',
   Privacidad: 'Privacidade',
