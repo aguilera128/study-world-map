@@ -3,10 +3,10 @@ import { formatGrade, plural } from '../app/format';
 import { rankingOf } from '../app/ranking';
 import { ANALYTICS, AUTHOR_HOST, AUTHOR_URL, CONTACT_EMAIL, DONATE } from '../app/site';
 import { bestFor, useApp, useMapDef, useProgress, useSettings } from '../app/store';
-import { answerLabel, modeDef, modesOf, resolveScope, type ModeId } from '../game/config';
+import { answerLabel, modeDef, modesOf, resolveScope, type ModeDef, type ModeId } from '../game/config';
 import { currentStreak, dailyConfig, dailyKey } from '../game/daily';
 import { summarize } from '../game/progress';
-import { answersOf, askableOf } from '../game/session';
+import { answersOf, askableOf, practicable } from '../game/session';
 import { Icon } from './Icon';
 import { homeOf, lang, preferredLang, VIEW_IN } from '../i18n';
 import { MapPicker } from './MapPicker';
@@ -108,7 +108,7 @@ export function HomePanel() {
     () =>
       summarize(
         progress,
-        scope.countries.map((i) => atlas.countries[i].id),
+        practicable(atlas, modeDef(config.mode, atlas.map), scope.countries).map((i) => atlas.countries[i].id),
         config.mode,
       ),
     [progress, scope, atlas, config.mode],
@@ -131,8 +131,8 @@ export function HomePanel() {
   }, [atlas.map]);
   // Dominio de cada reto en la zona elegida, de 0 a 1.
   const mastered = useMemo(() => {
-    const ids = scope.countries.map((i) => atlas.countries[i].id);
-    return Object.fromEntries(modesOf(atlas.map).map((m) => [m.id, summarize(progress, ids, m.id).ratio])) as Record<ModeId, number>;
+    const ids = (m: ModeDef) => practicable(atlas, m, scope.countries).map((i) => atlas.countries[i].id);
+    return Object.fromEntries(modesOf(atlas.map).map((m) => [m.id, summarize(progress, ids(m), m.id).ratio])) as Record<ModeId, number>;
   }, [progress, scope, atlas]);
   const played = Object.keys(progress).length > 0;
   const questions = config.length === 'all' ? total : Math.min(config.length, total);

@@ -2,7 +2,7 @@
 // alguna errata, pero sin dar por buena la respuesta que en realidad nombra a otro país.
 
 /**
- * Minúsculas, sin tildes ni signos, sin artículo inicial: «El Líbano» → «libano».
+ * Minúsculas, sin tildes ni signos, sin artículo inicial: «El Líbano» → «libano», «L’Avana» → «avana».
  * La ñ también pierde la virgulilla («espana»): no todos los teclados la tienen a mano.
  */
 export function normalize(text: string): string {
@@ -13,7 +13,7 @@ export function normalize(text: string): string {
     .replace(/[^\p{L}\p{N} ]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/^(el|la|los|las|the|le|les|der|die|das|il|lo|gli|els|os|as) /, '');
+    .replace(/^(el|la|los|las|the|le|les|der|die|das|il|lo|gli|els|os|as|o|a|l) /, '');
 }
 
 /** Distancia de edición (Levenshtein) con corte: devuelve `max + 1` en cuanto la supera. */
@@ -73,5 +73,6 @@ export function hint(answer: string, revealed: number): string {
       return shown++ < revealed ? ch : '_';
     })
     .join(' ')
-    .replace(/ {3}/g, '   ');
+    // Entre palabras, uno de los espacios es duro: si no, el navegador juntaría los tres en uno.
+    .replace(/ {3}/g, ' \u00a0 ');
 }

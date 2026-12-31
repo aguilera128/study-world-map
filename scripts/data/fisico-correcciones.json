@@ -728,6 +728,24 @@
     "zh": "库克山"
    }
   },
+  "pico-mount-everest": {
+   "why": "Altitud oficial de Nepal y China desde diciembre de 2020: 8848,86 m (antes 8848 m).",
+   "elev": 8849
+  },
+  "pico-mount-stanley": {
+   "why": "Altitud del pico Margarita, su cumbre: 5109 m (UNESCO, parque nacional de los Montes Rwenzori). Natural Earth trae 4979 m.",
+   "elev": 5109
+  },
+  "pico-cerro-la-raya": {
+   "why": "Errata de Natural Earth en cinco idiomas («Cero Raya»); en inglés trae «Cerro La Raya».",
+   "names": {
+    "es": "Cerro La Raya",
+    "fr": "Cerro La Raya",
+    "de": "Cerro La Raya",
+    "it": "Cerro La Raya",
+    "pt": "Cerro La Raya"
+   }
+  },
   "pico-denali": {
    "why": "Altitud oficial desde 2015 (antes 6194 m).",
    "elev": 6190

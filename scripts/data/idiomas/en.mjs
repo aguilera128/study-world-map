@@ -139,7 +139,7 @@ export default {
     CZE: { alias: ['Czech Republic'] },
     GBR: { alias: ['UK', 'Great Britain', 'Britain', 'England'] },
     MKD: { alias: ['Macedonia'] },
-    NLD: { alias: ['Holland', 'The Netherlands'], nota: 'Amsterdam is the capital, but the government and parliament sit in The Hague.' },
+    NLD: { alias: ['Holland', 'The Netherlands'], capAlias: ['The Hague'], nota: 'Amsterdam is the capital, but the government and parliament sit in The Hague.' },
     RUS: { nota: 'It is the largest country in the world and spans Europe and Asia.' },
     UKR: { capAlias: ['Kiev'] },
     VAT: { alias: ['Vatican', 'Holy See'], nota: 'It is the smallest country in the world: it lies inside the city of Rome.' },
@@ -153,7 +153,8 @@ export default {
     ARE: { alias: ['UAE', 'Emirates'] },
     CHN: { capAlias: ['Peking'] },
     IDN: { nota: 'It is building a new capital, Nusantara, on the island of Borneo; for now the capital is still Jakarta.' },
-    ISR: { nota: 'Israel regards Jerusalem as its capital; most countries keep their embassies in Tel Aviv.' },
+    KAZ: { capAlias: ['Nur-Sultan'] },
+    ISR: { capAlias: ['Tel Aviv'], nota: 'Israel regards Jerusalem as its capital; most countries keep their embassies in Tel Aviv.' },
     KOR: { alias: ['Korea', 'Republic of Korea'] },
     PRK: { alias: ['DPRK'] },
     KWT: { capAlias: ['Kuwait'] },
@@ -163,6 +164,7 @@ export default {
     PSE: {
       nombre: 'Palestine',
       alias: ['Palestinian Territories', 'State of Palestine'],
+      capAlias: ['East Jerusalem'],
       nota: 'A UN observer state. It claims East Jerusalem as its capital; its government sits in Ramallah.',
     },
     SGP: { nota: 'It is a city-state: the country and the capital are one and the same.' },
@@ -177,7 +179,7 @@ export default {
       nota: 'It has its own government, but China regards it as part of its territory and very few countries officially recognise it as a state.',
     },
     // ── África ──
-    BEN: { capAlias: ['Porto Novo'], nota: 'Porto-Novo is the official capital; the government sits in Cotonou.' },
+    BEN: { capAlias: ['Cotonou', 'Porto Novo'], nota: 'Porto-Novo is the official capital; the government sits in Cotonou.' },
     BDI: { capAlias: ['Bujumbura'], nota: 'Gitega has been the political capital since 2019; Bujumbura is still the economic capital.' },
     CIV: {
       nombre: 'Ivory Coast',
@@ -217,6 +219,7 @@ export default {
     VCT: { nombre: 'Saint Vincent and the Grenadines', alias: ['St. Vincent and the Grenadines', 'Saint Vincent', 'St Vincent'] },
     // ── Oceanía ──
     FSM: { alias: ['Federated States of Micronesia'] },
+    PLW: { capAlias: ['Melekeok'] },
     KIR: { capital: 'Tarawa', capAlias: ['South Tarawa'] },
     NRU: { capital: 'Yaren', capAlias: ['Yaren District'], nota: 'It has no official capital: the government meets in the Yaren district.' },
     TON: { capital: 'Nukuʻalofa', capAlias: ['Nukualofa'] },

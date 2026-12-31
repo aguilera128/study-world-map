@@ -125,7 +125,7 @@ export default {
       // ── Europa ──
       BIH: { alias: ['波黑'] },
       LUX: { capital: '卢森堡', capAlias: ['卢森堡市'] },
-      NLD: { nota: '阿姆斯特丹是首都，但政府和议会设在海牙。' },
+      NLD: { capAlias: ['海牙'], nota: '阿姆斯特丹是首都，但政府和议会设在海牙。' },
       RUS: { nota: '它是世界上面积最大的国家，横跨欧洲和亚洲。' },
       VAT: { capital: '梵蒂冈城', capAlias: ['梵蒂冈'], nota: '它是世界上最小的国家，位于罗马城内。' },
       XKX: { capital: '普里什蒂纳', nota: '2008 年宣布脱离塞尔维亚独立。世界上约一半的国家承认它。' },
@@ -136,12 +136,13 @@ export default {
       BRN: { capAlias: ['斯里巴加湾'] },
       CHN: { capital: '北京', capAlias: ['北京市'] },
       IDN: { alias: ['印尼'], nota: '它正在婆罗洲岛上兴建新首都努山塔拉，目前首都仍是雅加达。' },
-      ISR: { nota: '以色列把耶路撒冷视为首都；多数国家的大使馆设在特拉维夫。' },
+      KAZ: { capAlias: ['努尔苏丹'] },
+      ISR: { capAlias: ['特拉维夫'], nota: '以色列把耶路撒冷视为首都；多数国家的大使馆设在特拉维夫。' },
       JPN: { capital: '东京', capAlias: ['东京都'] },
       KOR: { alias: ['南韩', '大韩民国'], capAlias: ['汉城'] },
       PRK: { alias: ['北朝鲜', '北韩'] },
       MYS: { nota: '吉隆坡是首都；联邦政府行政中心设在布城。' },
-      PSE: { nombre: '巴勒斯坦', alias: ['巴勒斯坦领土', '巴勒斯坦国'], nota: '联合国观察员国。它主张以东耶路撒冷为首都；政府设在拉姆安拉。' },
+      PSE: { nombre: '巴勒斯坦', alias: ['巴勒斯坦领土', '巴勒斯坦国'], capAlias: ['东耶路撒冷'], nota: '联合国观察员国。它主张以东耶路撒冷为首都；政府设在拉姆安拉。' },
       SGP: { nota: '它是一个城市国家：国家和首都是同一个地方。' },
       LKA: {
         capAlias: ['科特', '科伦坡', '斯里贾亚瓦德纳普拉'],
@@ -175,6 +176,7 @@ export default {
       // 圣文森特的首都和牙买加的首都中文同名：加上国名以示区别。
       VCT: { capital: '金斯敦（圣文森特）', capAlias: ['金斯敦'] },
       // ── Oceanía ──
+      PLW: { capAlias: ['梅莱凯奥克'] },
       KIR: { capital: '塔拉瓦', capAlias: ['南塔拉瓦'] },
       NRU: { capital: '亚伦', capAlias: ['亚伦区'], nota: '它没有法定首都：政府设在亚伦区。' },
       // ── Territorios ──

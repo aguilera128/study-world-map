@@ -7,6 +7,7 @@ import { useApp, useMapDef, useProgress, useSettings } from '../app/store';
 import { PALETTES, Style } from '../engine/palette';
 import { CLIMATE_KEYS, climateLabel } from '../game/climate';
 import { modeDef, resolveScope } from '../game/config';
+import { practicable } from '../game/session';
 import { DENSITY_LABELS } from '../game/population';
 import { MASTERY_LABELS, summarize } from '../game/progress';
 import { t } from '../i18n';
@@ -61,7 +62,7 @@ export function ExportMenu() {
     let progress: string | undefined;
     if (parts.progress) {
       const mode = screen === 'progress' ? progressMode : config.mode;
-      const ids = resolveScope(atlas, config.scope, lists).countries.map((i) => atlas.countries[i].id);
+      const ids = practicable(atlas, modeDef(mode, atlas.map), resolveScope(atlas, config.scope, lists).countries).map((i) => atlas.countries[i].id);
       const summary = summarize(useProgress.getState().progress, ids, mode);
       progress = t('Dominas {n} de {total} en «{mode}»', { n: summary.mastered, total: summary.total, mode: modeDef(mode, atlas.map).title });
     }

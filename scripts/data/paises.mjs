@@ -21,6 +21,7 @@
  *                            //   europa, asia, africa, america, oceania y europa-asia (entre los dos)
  *   alias?: string[],        // otros nombres aceptados al escribir la respuesta
  *   capAlias?: string[],     // otros nombres aceptados para la capital
+ *   superficie?: number,     // km², si la de world-countries no vale
  *   capNota?: string,        // aclaración breve que acompaña a la capital
  *   nota?: string,           // dato curioso / aclaración para la ficha
  * }} [extra]
@@ -62,6 +63,7 @@ export const PAISES = [
   p('NOR', 'Noruega', 'Oslo', 'europa'),
   p('NLD', 'Países Bajos', 'Ámsterdam', 'europa', {
     alias: ['Holanda'],
+    capAlias: ['La Haya'],
     nota: 'Ámsterdam es la capital, pero el Gobierno y el Parlamento están en La Haya.',
   }),
   p('POL', 'Polonia', 'Varsovia', 'europa'),
@@ -76,7 +78,8 @@ export const PAISES = [
     nota: 'Es el país más extenso del mundo y se reparte entre Europa y Asia.',
   }),
   p('SMR', 'San Marino', 'San Marino', 'europa', { capAlias: ['Ciudad de San Marino'] }),
-  p('SRB', 'Serbia', 'Belgrado', 'europa'),
+  // Sin Kosovo, que tiene la suya: world-countries se lo suma (88.361). CIA, The World Factbook 2023.
+  p('SRB', 'Serbia', 'Belgrado', 'europa', { superficie: 77474 }),
   p('SWE', 'Suecia', 'Estocolmo', 'europa'),
   p('CHE', 'Suiza', 'Berna', 'europa'),
   p('UKR', 'Ucrania', 'Kiev', 'europa', { capAlias: ['Kyiv'] }),
@@ -189,7 +192,7 @@ export const PAISES = [
   p('DZA', 'Argelia', 'Argel', 'africa'),
   p('AGO', 'Angola', 'Luanda', 'africa'),
   p('BEN', 'Benín', 'Porto Novo', 'africa', {
-    capAlias: ['Porto-Novo'],
+    capAlias: ['Cotonú', 'Cotonou', 'Porto-Novo'],
     nota: 'Porto Novo es la capital oficial; el Gobierno tiene su sede en Cotonú.',
   }),
   p('BWA', 'Botsuana', 'Gaborone', 'africa', { alias: ['Botswana'] }),

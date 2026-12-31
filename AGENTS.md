@@ -114,7 +114,9 @@ docs/                  planes y propuestas con fecha
   `answersOf` en `session.ts`); en Bulgaria, Bielorrusia, Chipre, Lituania y Eslovaquia solo queda
   el mapa. El mapa del mundo no cambia.
 - Dos unidades pueden tener la misma capital (Praga lo es de la ciudad y de Bohemia Central): el
-  reto de capitales no la ofrece dos veces y acepta cualquiera de las dos en el mapa (`session.ts`).
+  reto de capitales no la ofrece ni la pregunta dos veces y acepta cualquiera de las dos en el mapa
+  (`session.ts`). El progreso se cuenta sobre lo que cada reto puede preguntar (`practicable`), no
+  sobre todas las unidades de la zona.
 - En el mapa de un país pequeño la cámara se acerca más que en el del mundo (`minHeight` de la
   cámara, que fija el motor según el tamaño del país) y la unidad señalada se encuadra más de cerca
   (`showCountry` en `store.ts`).

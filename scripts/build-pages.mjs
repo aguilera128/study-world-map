@@ -253,7 +253,7 @@ for (const lang of LANGS) {
   const countries = all.filter((c) => c.kind === 'country');
   nPaises = countries.length;
   const byName = (a, b) => a.name.localeCompare(b.name, lang);
-  const km2 = (n) => (n ? `${Math.round(n).toLocaleString(T.intl)} km²` : '—');
+  const km2 = (n) => (n ? `${(n < 10 ? n : Math.round(n)).toLocaleString(T.intl)} km²` : '—');
   const flag = (c) => `<img src="/flags/${c.a2}.svg" alt="" width="24" height="18" loading="lazy" />`;
   const website = { '@type': 'WebSite', name: 'Study World Map', url: `${SITE}/` };
 
@@ -380,7 +380,7 @@ ${z.list
     </table></div>
     <ul>
       <li>${J.masGrande(zn, esc(byArea[0].name), km2(byArea[0].areaKm2))}${
-        // Sin la superficie de todos (al Vaticano le falta en la fuente) no se puede decir cuál es el más pequeño.
+        // Sin la superficie de todos no se podría decir cuál es el más pequeño.
         byArea.length === n ? J.masPequeno(esc(byArea.at(-1).name), km2(byArea.at(-1).areaKm2)) : ''
       }.</li>
       <li>${J.islas(islas, n)}</li>

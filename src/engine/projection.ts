@@ -55,6 +55,17 @@ export function naturalEarthInverse(x: number, y: number, out: Vec2): boolean {
   return inside;
 }
 
+/**
+ * Cuánto mide en vertical, en unidades del mapa, un radián de latitud: 1 en el globo y, en el plano, la
+ * derivada de la y de Natural Earth, que baja hacia los polos (0,85 a 70°). Es la escala de la regla.
+ */
+export function verticalScale(lat: number, morph: number): number {
+  const p2 = lat * lat;
+  const p4 = p2 * p2;
+  const flat = 1.007226 + p2 * (0.015085 * 3 + p4 * (-0.044475 * 7 + 0.028874 * 9 * p2 - 0.005916 * 11 * p4));
+  return flat + (1 - flat) * morph;
+}
+
 /** Punto de la superficie con su normal y la dirección "norte" (la vertical del mapa). */
 export interface SurfaceSample {
   px: number;

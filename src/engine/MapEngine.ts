@@ -40,7 +40,7 @@ import { CameraRig, MIN_HEIGHT, type Padding, type Pose, type ScreenPoint } from
 import { fillGeometry, frameGeometry, lineGeometry, markerGeometry, oceanGeometry, quadGeometry, starGeometry, wallGeometry } from './geometry';
 import { FeatureLabels, type MapFeature } from './labels';
 import { rgb, Style, STYLE_COUNT, type Palette } from './palette';
-import { DEG, wrapLon } from './projection';
+import { DEG, verticalScale, wrapLon } from './projection';
 import { hiddenByEarth, nearestOnScreen } from '../satellites/pick';
 import {
   FILL_FRAG,
@@ -2470,7 +2470,7 @@ export class MapEngine {
       lat: rig.lat / DEG,
       zoom: clamp(1 - Math.log(rig.h / 0.09) / Math.log(rig.maxHeight() / 0.09), 0, 1),
       morph,
-      kmPerPixel: rig.worldPerPixel * 6371,
+      kmPerPixel: (rig.worldPerPixel * 6371) / verticalScale(rig.lat, morph),
       heightKm: rig.h * 6371,
     });
   }

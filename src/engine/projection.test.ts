@@ -7,7 +7,7 @@ import {
   naturalEarth,
   naturalEarthInverse,
   newSample,
-  surface,
+  surface, verticalScale,
   wrapLon,
   type Vec2,
 } from './projection';
@@ -116,6 +116,19 @@ describe('surface', () => {
       expect(up.py - base.py).toBeCloseTo(0.25 * base.ny, 12);
       expect(up.pz - base.pz).toBeCloseTo(0.25 * base.nz, 12);
     }
+  });
+});
+
+describe('verticalScale', () => {
+  it('es lo que avanza la superficie por radián de latitud en el meridiano central', () => {
+    const [d, s] = [1e-5, newSample()];
+    for (const lat of [-70, -30, 0, 45, 65, 70]) {
+      const a = { ...surface(0, lat * DEG - d, 0, 0, s) };
+      const b = surface(0, lat * DEG + d, 0, 0, s);
+      expect(verticalScale(lat * DEG, 0)).toBeCloseTo((b.py - a.py) / (2 * d), 6);
+      expect(verticalScale(lat * DEG, 1)).toBe(1);
+    }
+    expect(verticalScale(70 * DEG, 0)).toBeCloseTo(0.847, 3);
   });
 });
 

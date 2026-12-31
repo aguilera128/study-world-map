@@ -1,7 +1,7 @@
 import type { Atlas } from '../atlas/atlas';
 import type { ClimateKey, ContinentKey, Country } from '../atlas/types';
 import { CLIMATE_KEYS, climateLabel } from './climate';
-import { inputOf, MAX_ATTEMPTS, type AnswerKind, type GameConfig, type ModeDef, type Scope } from './config';
+import { inputOf, MAX_ATTEMPTS, type AnswerKind, type GameConfig, type ModeDef, type ModeId, type Scope } from './config';
 import { isCountryMap } from './maps';
 import { selectionWeight, type Outcome, type Progress } from './progress';
 import { matchesAnswer, normalize } from './text';
@@ -185,8 +185,9 @@ function makeOptions(atlas: Atlas, config: GameConfig, pool: number[], country: 
       .map((key) => ({ id: key, label: atlas.regions[key].name, country: -1 }));
   }
   // Tres distractores entre los países más cercanos: son los que de verdad se confunden. En las
-  // capitales no vale el que tiene la misma (Praga lo es de dos regiones): saldría dos veces.
-  const other = (i: number) => i !== country && !(config.mode === 'capital' && sameCapital(atlas, i, country));
+  // capitales no vale el que tiene la misma (Praga lo es de dos regiones): saldría dos veces. Ni en
+  // las banderas el que la tiene igual: habría dos respuestas buenas.
+  const other = (i: number) => i !== country && !sameAnswer(atlas, config.mode, i, country);
   let candidates = pool.filter(other);
   if (candidates.length < 6) candidates = atlas.quizzable.filter(other);
   const nearest = candidates
@@ -214,6 +215,22 @@ export function namesItsCapital(country: Pick<Country, 'name' | 'capital'>): boo
     .every((word) => words.has(word));
 }
 
+/**
+ * Una sola unidad por capital: Praga lo es de la ciudad y de Bohemia Central, y preguntarla dos veces
+ * regalaría la segunda. Se queda la que no se llama como ella, que es también la que se pregunta
+ * eligiendo o escribiendo.
+ */
+function onePerCapital(atlas: Atlas, countries: number[]): number[] {
+  const kept = new Map<string, number>();
+  for (const i of countries) {
+    const capital = atlas.countries[i].capital ?? atlas.countries[i].id;
+    const before = kept.get(capital);
+    if (before === undefined || (namesItsCapital(atlas.countries[before]) && !namesItsCapital(atlas.countries[i]))) kept.set(capital, i);
+  }
+  const chosen = new Set(kept.values());
+  return countries.filter((i) => chosen.has(i));
+}
+
 /** Los países de una zona que entran en la partida de este reto: de ellos salen también las opciones. */
 function poolOf(atlas: Atlas, config: Pick<GameConfig, 'mode'>, countries: number[]): number[] {
   // En el reto de población solo entran los países con dato de población.
@@ -231,13 +248,19 @@ function poolOf(atlas: Atlas, config: Pick<GameConfig, 'mode'>, countries: numbe
 export function askableOf(atlas: Atlas, config: Pick<GameConfig, 'mode' | 'answer'>, countries: number[]): number[] {
   const pool = poolOf(atlas, config, countries);
   if (config.mode === 'inhabitants') return pool.filter((i) => clearlySmaller(atlas, pool, i).length >= 3);
-  if (config.mode === 'capital' && config.answer !== 'map' && isCountryMap(atlas.map)) return pool.filter((i) => !namesItsCapital(atlas.countries[i]));
+  if (config.mode === 'capital' && isCountryMap(atlas.map)) return onePerCapital(atlas, config.answer === 'map' ? pool : pool.filter((i) => !namesItsCapital(atlas.countries[i])));
   return pool;
 }
 
 /** Las formas de responder de un reto que tienen algo que preguntar en esa zona. */
 export function answersOf(atlas: Atlas, mode: Pick<ModeDef, 'id' | 'answers'>, countries: number[]): AnswerKind[] {
   return mode.answers.filter((answer) => askableOf(atlas, { mode: mode.id, answer }, countries).length > 0);
+}
+
+/** De los países de una zona, los que este reto puede llegar a preguntar: de ellos se cuenta lo aprendido. */
+export function practicable(atlas: Atlas, mode: Pick<ModeDef, 'id' | 'answers'>, countries: number[]): number[] {
+  const asked = new Set(mode.answers.flatMap((answer) => askableOf(atlas, { mode: mode.id, answer }, countries)));
+  return countries.filter((i) => asked.has(i));
 }
 
 export interface SessionOptions {
@@ -283,6 +306,14 @@ export function createSession(
 /** ¿Tienen estas dos unidades la misma capital? (Praga lo es de la ciudad y de Bohemia Central.) */
 const sameCapital = (atlas: Atlas, a: number, b: number): boolean => !!atlas.countries[a].capital && atlas.countries[a].capital === atlas.countries[b].capital;
 
+/** Banderas que a la misma proporción, como se dibujan aquí, no se distinguen: rojo sobre blanco. */
+const TWIN_FLAGS = ['IDN', 'MCO'];
+const sameFlag = (atlas: Atlas, a: number, b: number): boolean => TWIN_FLAGS.includes(atlas.countries[a].id) && TWIN_FLAGS.includes(atlas.countries[b].id);
+
+/** ¿Responde un país igual de bien que otro a la pregunta de este reto? */
+const sameAnswer = (atlas: Atlas, mode: ModeId, a: number, b: number): boolean =>
+  (mode === 'capital' && sameCapital(atlas, a, b)) || (mode === 'flag' && sameFlag(atlas, a, b));
+
 export const currentQuestion = (session: Session): Question | null =>
   session.status === 'finished' ? null : (session.queue[0] ?? null);
 
@@ -314,14 +345,13 @@ function isRightText(atlas: Atlas, session: Session, question: Question, text: s
     return matchesAnswer(
       text,
       [target.capital!, ...target.capitalAliases],
-      others.filter((c) => c.capital !== target.capital).map((c) => c.capital!),
+      // también sus otros nombres: «Panamá» no es una errata de Manama
+      others.filter((c) => c.capital !== target.capital).flatMap((c) => [c.capital!, ...c.capitalAliases]),
     );
   }
-  return matchesAnswer(
-    text,
-    [target.name, ...target.aliases],
-    others.flatMap((c) => [c.name, ...c.aliases]),
-  );
+  const names = (list: Country[]) => list.flatMap((c) => [c.name, ...c.aliases]);
+  const twin = (c: Country) => sameAnswer(atlas, session.config.mode, atlas.indexOf(c.id), question.country);
+  return matchesAnswer(text, names([target, ...others.filter(twin)]), names(others.filter((c) => !twin(c))));
 }
 
 function resolve(atlas: Atlas, session: Session, outcome: Outcome, now: number, rng: Rng): Session {
@@ -374,8 +404,8 @@ export function submit(atlas: Atlas, session: Session, answer: Answer, now: numb
     case 'country': {
       if (input !== 'map' || !session.pool.includes(answer.index)) return ignored;
       key = atlas.countries[answer.index].id;
-      // Buscando de quién es una capital, vale cualquiera que la tenga.
-      right = answer.index === question.country || (session.config.mode === 'capital' && sameCapital(atlas, answer.index, question.country));
+      // Buscando de quién es una capital o una bandera, vale cualquiera que la tenga.
+      right = answer.index === question.country || sameAnswer(atlas, session.config.mode, answer.index, question.country);
       break;
     }
     case 'option': {

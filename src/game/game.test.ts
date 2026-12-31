@@ -7,7 +7,7 @@ import { COUNTRY_IDS, COUNTRY_MAPS } from './countryMaps';
 import { dailyConfig } from './daily';
 import { MAPS } from './maps';
 import { mastery, record, sanitizeProgress, selectionWeight, summarize, type Progress } from './progress';
-import { advance, answersOf, askableOf, attemptsLeft, createSession, currentQuestion, gradeLabel, missed, namesItsCapital, score, submit, type Session } from './session';
+import { advance, answersOf, askableOf, attemptsLeft, createSession, currentQuestion, gradeLabel, missed, namesItsCapital, practicable, score, submit, type Session } from './session';
 import { editDistance, hint, matchesAnswer, normalize } from './text';
 import { LANGS } from '../i18n';
 
@@ -49,6 +49,12 @@ describe('texto', () => {
     expect(normalize("Côte d'Ivoire")).toBe('cote d ivoire');
     expect(normalize('España')).toBe('espana');
     expect(normalize('Washington D. C.')).toBe('washington d c');
+    expect(matchesAnswer('Avana', ["L'Avana"])).toBe(true);
+    expect(matchesAnswer('Habana', ['A Habana'])).toBe(true);
+    // «Panamá», otro nombre de la capital de Panamá, no es una errata de Manama.
+    const bahrain = start({ map: 'world', mode: 'capital', answer: 'type', scope: 'mundo', length: 'all' }, {}, 1, [idx('BHR')]);
+    expect(submit(atlas, bahrain, { kind: 'text', text: 'Panamá' }, NOW).verdict).toBe('wrong');
+    expect(submit(atlas, bahrain, { kind: 'text', text: 'Manamá' }, NOW).verdict).toBe('right');
   });
 
   it('calcula la distancia de edición', () => {
@@ -91,7 +97,7 @@ describe('texto', () => {
   it('da pistas letra a letra', () => {
     expect(hint('Francia', 1)).toBe('F _ _ _ _ _ _');
     expect(hint('Francia', 3)).toBe('F r a _ _ _ _');
-    expect(hint('El Cairo', 2)).toBe('E l   _ _ _ _ _');
+    expect(hint('El Cairo', 2)).toBe('E l \u00a0 _ _ _ _ _');
   });
 });
 
@@ -920,6 +926,62 @@ describe('mapas de un país', () => {
     const onMap = createSession(czechia, { map: 'cz', mode: 'capital', answer: 'map', scope: 'cz', length: 'all' }, scope, {}, NOW, { rng: seeded(1), only: [central] });
     expect(submit(czechia, onMap, { kind: 'country', index: prague }, NOW).verdict).toBe('right');
     expect(submit(czechia, onMap, { kind: 'country', index: czechia.indexOf('CZ-64') }, NOW).verdict).toBe('wrong');
+  });
+
+  it('buscando capitales en el mapa, la compartida se pregunta una sola vez', () => {
+    for (const map of ['bg', 'by', 'cz', 'hr', 'hu', 'no', 'ro', 'ua'] as const) {
+      const country = new Atlas(JSON.parse(readFileSync(`public/data/${map}/atlas.json`, 'utf8')) as RawAtlas, map);
+      const all = country.quizzable;
+      const asked = askableOf(country, { mode: 'capital', answer: 'map' }, all).map((i) => country.countries[i].capital);
+      expect(new Set(asked).size, map).toBe(asked.length);
+      expect(asked.length, map).toBe(all.length - 1);
+      // En todos los idiomas: si a una de las dos le faltara la traducción, ya no serían la misma.
+      const shared = all.filter((i) => all.some((j) => j !== i && country.countries[j].capital === country.countries[i].capital)).map((i) => country.countries[i].id);
+      for (const lang of Object.keys(LANGS).filter((l) => l !== 'es')) {
+        const names = JSON.parse(readFileSync(`public/data/${map}/names.${lang}.json`, 'utf8')) as { countries: Record<string, { c: string }> };
+        expect(new Set(shared.map((id) => names.countries[id].c)).size, `${map} ${lang}`).toBe(1);
+      }
+      // Lo que se pregunta eligiendo o escribiendo se pregunta también en el mapa: el progreso puede llegar al 100 %.
+      const capital = modesOf(map).find((m) => m.id === 'capital')!;
+      expect(practicable(country, capital, all).length, map).toBe(asked.length);
+    }
+  });
+
+  it('las banderas de Indonesia y Mónaco, iguales, valen la una por la otra', () => {
+    const flag = (answer: 'map' | 'choice' | 'type', id: string) => start({ map: 'world', mode: 'flag', answer, scope: 'mundo', length: 'all' }, {}, 1, [idx(id)]);
+    expect(submit(atlas, flag('map', 'IDN'), { kind: 'country', index: idx('MCO') }, NOW).verdict).toBe('right');
+    expect(submit(atlas, flag('map', 'MCO'), { kind: 'country', index: idx('IDN') }, NOW).verdict).toBe('right');
+    expect(submit(atlas, flag('map', 'IDN'), { kind: 'country', index: idx('POL') }, NOW).verdict).toBe('wrong');
+    if (modesOf('world').find((m) => m.id === 'flag')!.answers.includes('type')) {
+      expect(submit(atlas, flag('type', 'IDN'), { kind: 'text', text: 'Mónaco' }, NOW).verdict).toBe('right');
+      expect(submit(atlas, flag('type', 'IDN'), { kind: 'text', text: 'Polonia' }, NOW).verdict).toBe('wrong');
+    }
+    // Localizando no hay duda: Mónaco no es Indonesia.
+    const locate = start({ map: 'world', mode: 'locate', answer: 'map', scope: 'mundo', length: 'all' }, {}, 1, [idx('IDN')]);
+    expect(submit(atlas, locate, { kind: 'country', index: idx('MCO') }, NOW).verdict).toBe('wrong');
+  });
+
+  it('en «Habitantes» el progreso solo cuenta los países que se pueden preguntar', () => {
+    const inhabitants = modesOf('world').find((m) => m.id === 'inhabitants')!;
+    const ids = practicable(atlas, inhabitants, atlas.quizzable).map((i) => atlas.countries[i].id);
+    expect(atlas.quizzable.length - ids.length).toBeGreaterThan(0);
+    expect(ids).not.toContain('VAT');
+    // En los demás retos del mundo entran todos.
+    for (const mode of modesOf('world')) if (mode.id !== 'inhabitants') expect(practicable(atlas, mode, atlas.quizzable).length, mode.id).toBe(atlas.quizzable.length);
+  });
+
+  it('las otras sedes de una capital valen en todos los idiomas', () => {
+    for (const lang of Object.keys(LANGS).filter((l) => l !== 'es')) {
+      const names = JSON.parse(readFileSync(`public/data/names.${lang}.json`, 'utf8')) as { countries: Record<string, { ca?: string[] }> };
+      for (const id of ['NLD', 'ISR', 'PSE', 'KAZ', 'BEN', 'PLW']) expect(names.countries[id].ca?.length, `${lang} ${id}`).toBeGreaterThan(0);
+    }
+    for (const id of ['NLD', 'ISR', 'PSE', 'KAZ', 'BEN', 'PLW']) expect(atlas.byIdOrThrow(id).capitalAliases.length, id).toBeGreaterThan(0);
+  });
+
+  it('la superficie de Serbia no cuenta Kosovo y el Vaticano tiene la suya', () => {
+    expect(atlas.byIdOrThrow('SRB').areaKm2).toBe(77474);
+    expect(atlas.byIdOrThrow('VAT').areaKm2).toBe(0.44);
+    expect(atlas.quizzable.every((i) => atlas.countries[i].areaKm2! > 0)).toBe(true);
   });
 
   it('Estados Unidos: 50 estados en las cuatro regiones del censo; el Distrito de Columbia se dibuja pero no se pregunta', () => {

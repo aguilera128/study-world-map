@@ -53,6 +53,8 @@ const worldCountries = JSON.parse(
 const wcByNum = new Map(worldCountries.filter((c) => c.ccn3).map((c) => [c.ccn3, c]));
 // world-countries llama UNK a Kosovo; aquí se usa XKX, el código habitual.
 const wcByIso3 = new Map(worldCountries.map((c) => [c.cca3 === 'UNK' ? 'XKX' : c.cca3, c]));
+/** Superficie en km²: entera, salvo en los más pequeños (el Vaticano, 0,44). world-countries pone −1 si no la sabe. */
+const superficie = (km2) => (km2 > 0 ? (km2 < 10 ? km2 : Math.round(km2)) : undefined);
 
 // ───────────────────────── 1. Agrupar geometrías por código ─────────────────────────
 
@@ -444,7 +446,7 @@ const entidades = codigos.map((codigo) => {
     anchor: puntoEtiqueta(mayor.pol),
     // tamaño angular (radianes) del polígono principal: decide cuándo hace falta un marcador
     size: red(Math.sqrt(mayor.area), 5),
-    areaKm2: Math.round(wcByIso3.get(codigo)?.area ?? 0) || undefined,
+    areaKm2: superficie(pais?.superficie ?? wcByIso3.get(codigo)?.area),
     // Moneda (ISO 4217) e idiomas (ISO 639-3) de mledoze/countries: la ficha los nombra con Intl.
     currencies: pais ? Object.keys(wcByIso3.get(codigo)?.currencies ?? {}) : undefined,
     languages: pais ? Object.keys(wcByIso3.get(codigo)?.languages ?? {}) : undefined,

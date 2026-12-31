@@ -51,11 +51,11 @@ export default {
     en: { provincias: { 'HR-21': { nombre: 'City of Zagreb' }, 'HR-01': { nombre: 'Zagreb County' } } },
     fr: { provincias: { 'HR-21': { nombre: 'Ville de Zagreb' }, 'HR-01': { nombre: 'Comitat de Zagreb' } } },
     de: { provincias: { 'HR-21': { nombre: 'Stadt Zagreb' }, 'HR-01': { nombre: 'Gespanschaft Zagreb' } } },
-    it: { provincias: { 'HR-21': { nombre: 'Città di Zagabria' }, 'HR-01': { nombre: 'Regione di Zagabria' } } },
+    it: { provincias: { 'HR-21': { nombre: 'Città di Zagabria', capital: 'Zagabria' }, 'HR-01': { nombre: 'Regione di Zagabria' } } },
     pt: { provincias: { 'HR-21': { nombre: 'Cidade de Zagreb' }, 'HR-01': { nombre: 'Condado de Zagreb' }, 'HR-08': { nombre: 'Primorje-Gorski Kotar' } } },
     ca: { provincias: { 'HR-21': { nombre: 'Ciutat de Zagreb' }, 'HR-01': { nombre: 'Comtat de Zagreb' } } },
     gl: { provincias: { 'HR-21': { nombre: 'Cidade de Zagreb' }, 'HR-01': { nombre: 'Condado de Zagreb' } } },
     eu: { provincias: { 'HR-21': { nombre: 'Zagreb hiria' }, 'HR-01': { nombre: 'Zagrebeko konderria' } } },
-    zh: { provincias: { 'HR-21': { nombre: '萨格勒布市' }, 'HR-01': { nombre: '萨格勒布县' } } },
+    zh: { provincias: { 'HR-21': { nombre: '萨格勒布市', capital: '萨格勒布' }, 'HR-01': { nombre: '萨格勒布县' }, 'HR-09': { capital: '戈斯皮奇' } } },
   },
 };

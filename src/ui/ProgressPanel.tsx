@@ -4,7 +4,7 @@ import { createCode, deleteRemote, formatCode, joinCode, leaveSync, syncLink, us
 import { PALETTES, Style } from '../engine/palette';
 import { modeDef, modesOf, resolveScope } from '../game/config';
 import { MASTERY_LABELS, summarize } from '../game/progress';
-import { answersOf } from '../game/session';
+import { practicable } from '../game/session';
 import { MODE_ICONS } from './modeIcons';
 import { useTheme } from './hooks';
 import { Icon } from './Icon';
@@ -152,16 +152,11 @@ export function ProgressPanel() {
 
   const rows = useMemo(() => {
     const scopes = [...def.filters.map((r) => r.id), ...(def.extras ? lists.map((l) => l.id) : [])].map((id) => resolveScope(atlas, id, lists));
-    return scopes.map((scope) => ({
-      scope,
+    return scopes.map((scope) => {
+      const ids = practicable(atlas, modeDef(mode, atlas.map), scope.countries).map((i) => atlas.countries[i].id);
       // Sin nada que preguntar (una lista corta en «Habitantes») no se puede practicar.
-      playable: answersOf(atlas, modeDef(mode, atlas.map), scope.countries).length > 0,
-      summary: summarize(
-        progress,
-        scope.countries.map((i) => atlas.countries[i].id),
-        mode,
-      ),
-    }));
+      return { scope, playable: ids.length > 0, summary: summarize(progress, ids, mode) };
+    });
   }, [atlas, def, lists, progress, mode]);
   const world = rows[0].summary;
   const hasProgress = atlas.quizzable.some((i) => progress[atlas.countries[i].id]);

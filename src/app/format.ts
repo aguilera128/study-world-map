@@ -12,9 +12,9 @@ export function formatTime(ms: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
-/** 8.5 → «8,5» · 10 → «10» */
+/** 8.5 → «8,5» · 10 → «10». Sin redondear hacia arriba: un 4,97 es un suspenso y no puede leerse «5». */
 export function formatGrade(grade: number): string {
-  return decimal.format(Math.round(grade * 10) / 10);
+  return decimal.format(Math.floor(grade * 10 + 1e-9) / 10);
 }
 
 /** 40.4168, −3.7038 → «40°25′N 3°42′O» */

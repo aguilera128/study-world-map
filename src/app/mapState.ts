@@ -1,9 +1,9 @@
 import type { Atlas } from '../atlas/atlas';
 import { Style } from '../engine/palette';
 import { CLIMATE_KEYS } from '../game/climate';
-import { inputOf, resolveScope, showsTarget, type ModeId, type StudyList } from '../game/config';
+import { inputOf, modeDef, resolveScope, showsTarget, type ModeId, type StudyList } from '../game/config';
 import { mastery, type Outcome, type Progress } from '../game/progress';
-import { currentQuestion, type Session } from '../game/session';
+import { currentQuestion, practicable, type Session } from '../game/session';
 import type { Screen } from './store';
 import { offsetMinutes } from './time';
 import { density, densityClass } from '../game/population';
@@ -115,7 +115,8 @@ export function computeMapState(input: MapInput): MapState {
     }
 
     case 'progress':
-      for (const i of atlas.quizzable) {
+      // Lo que este reto no pregunta nunca se queda apagado: «Sin practicar» no tendría remedio.
+      for (const i of practicable(atlas, modeDef(progressMode, atlas.map), atlas.quizzable)) {
         styles[i] = Style.mastery + mastery(progress[atlas.countries[i].id]?.[progressMode]);
         active[i] = 1;
         markers[i] = 1;
