@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { createPortal } from 'react-dom';
 import { t } from '../i18n';
 import { usePad, useWide } from './hooks';
 
@@ -115,6 +116,45 @@ export function Panel({ children, label }: { children: ReactNode; label: string 
       )}
       <div className="panel-body stagger wide:max-w-[30rem] px-5 pb-7 pt-1 wide:pt-5 wide:pb-8 wide:pl-10 wide:pr-[4.5rem] wide:pt-[clamp(4.75rem,10vh,6rem)]">{children}</div>
     </motion.aside>
+  );
+}
+
+/**
+ * Menú de los controles del mapa en el móvil: una hoja que sube desde abajo, por encima de todo. Va en
+ * <body> porque un «fixed» dentro de los controles se colocaría respecto a ellos y no a la pantalla.
+ */
+export function Sheet({ ref, title, onClose, children }: { ref: Ref<HTMLDivElement>; title: string; onClose: () => void; children: ReactNode }) {
+  // El foco entra en la hoja, que está al final del documento, y al cerrarla vuelve al botón que la abrió.
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    panel.current?.focus({ preventScroll: true });
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, []);
+  return createPortal(
+    <div
+      ref={ref}
+      className="fixed inset-0 z-50 flex flex-col justify-end"
+      // Las teclas se quedan en la hoja: si no, durante una partida responderían la pregunta de detrás.
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape') onClose();
+      }}
+    >
+      <button type="button" aria-label={t('Cerrar')} onClick={onClose} className="absolute inset-0 bg-[rgb(var(--shadow)/0.45)]" />
+      <div className="thin-scroll relative max-h-[78dvh] overflow-y-auto overscroll-contain rounded-t-[20px] border-t border-rule-strong bg-surface px-5 pb-6 pt-3 outline-none" ref={panel} tabIndex={-1} role="dialog" aria-label={title}>
+        <div className="sticky top-0 z-10 -mx-5 mb-2 flex items-center justify-between bg-surface px-5 py-2">
+          <h2 className="display text-xl">{title}</h2>
+          <button type="button" onClick={onClose} className="btn btn-ghost min-h-10 px-3 text-sm">
+            {t('Cerrar')}
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>,
+    document.body,
   );
 }
 

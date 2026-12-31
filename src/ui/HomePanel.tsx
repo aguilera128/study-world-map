@@ -145,8 +145,8 @@ export function HomePanel() {
         {t(def.text.count, { n: atlas.quizzable.length })}
       </p>
       <h1 className={`display mt-2.5 text-[clamp(1.45rem,7vw,2.1rem)] wide:mt-2 wide:block min-[82rem]:mt-0 wide:text-[clamp(1.5rem,3.4vh,1.85rem)] ${played ? 'hidden' : ''}`} style={order(1)}>
-        <span className="block whitespace-nowrap">{def.text.headline[0]}</span>
-        <em className="block whitespace-nowrap font-semibold text-accent">{def.text.headline[1]}</em>
+        <span className="block">{def.text.headline[0]}</span>
+        <em className="block font-semibold text-accent">{def.text.headline[1]}</em>
       </h1>
       {/* en el móvil la hoja es corta: la frase de presentación solo se enseña en pantallas anchas */}
       {/* y solo la primera vez: quien ya ha jugado sabe cómo va */}

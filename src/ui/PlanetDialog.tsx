@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getEngine } from '../app/engineRef';
-import { useSettings } from '../app/store';
+import { useApp, useSettings } from '../app/store';
 import { t } from '../i18n';
+import { useWide } from './hooks';
 import { Icon } from './Icon';
 import { LAND_GLOBE, LAND_LIMB } from './planetLand';
 import { ATMOSPHERE, DISCONTINUITIES, EARTH_KM, INTERIOR, MANTLE_ZONES } from './planetLayers';
@@ -230,6 +231,8 @@ export function PlanetButton({ labels }: { labels: string }) {
   const [tab, setTab] = useState<'interior' | 'atmosphere'>('interior');
   // Lo mismo, sobre el propio globo: null mientras no se está viendo.
   const [onGlobe, setOnGlobe] = useState<'interior' | 'atmosphere' | null>(null);
+  const wide = useWide();
+  const pad = useApp((s) => s.pad);
   const viewMode = useSettings((s) => s.viewMode);
   const setViewMode = useSettings((s) => s.setViewMode);
   const show = (view: 'interior' | 'atmosphere' | null) => {
@@ -368,18 +371,25 @@ export function PlanetButton({ labels }: { labels: string }) {
       {onGlobe &&
         // Leyenda de lo que se está viendo en el globo, con la salida a mano.
         createPortal(
-          <div className="float fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-[44rem] flex-wrap items-center gap-x-4 gap-y-2 bg-surface! px-4 py-3 wide:bottom-6 wide:left-[31rem] wide:right-20">
-            {(onGlobe === 'interior' ? [...INTERIOR].reverse() : [...ATMOSPHERE].reverse()).map((layer) => (
-              <span key={layer.id} className="flex items-center gap-1.5 text-sm font-semibold">
-                <span className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-rule-strong" style={{ background: layer.color }} />
-                {layer.name}
-              </span>
-            ))}
-            <span className="w-full text-xs text-ink-soft">
+          // En el móvil va sobre la hoja y en una sola fila que se desliza: más alta taparía el planeta.
+          // (Con ratón, que no la puede deslizar, se parte en las que hagan falta.)
+          <div
+            className="planet-legend float fixed z-40 flex items-center gap-x-4 gap-y-2 bg-surface! pl-3.5 wide:bottom-6 wide:left-[31rem] wide:right-20 wide:mx-auto wide:max-w-[44rem] wide:flex-wrap wide:px-4 wide:py-3"
+            style={wide ? undefined : { bottom: pad.bottom + 12 }}
+          >
+            <div className="flex min-w-0 flex-1 gap-x-4 gap-y-1 overflow-x-auto py-1 [scrollbar-width:none] pointer-fine:flex-wrap wide:contents">
+              {(onGlobe === 'interior' ? [...INTERIOR].reverse() : [...ATMOSPHERE].reverse()).map((layer) => (
+                <span key={layer.id} className="flex shrink-0 items-center gap-1.5 text-sm font-semibold">
+                  <span className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-rule-strong" style={{ background: layer.color }} />
+                  {layer.name}
+                </span>
+              ))}
+            </div>
+            <span className="hidden w-full text-xs text-ink-soft wide:block">
               {onGlobe === 'interior' ? t('Gira el globo para verlo desde otro lado.') : t('La altura de las capas está muy exagerada.')}
             </span>
-            <button type="button" onClick={() => show(null)} className="btn min-h-10 px-3 text-sm">
-              {t('Cerrar vista')}
+            <button type="button" onClick={() => show(null)} title={t('Cerrar vista')} aria-label={t('Cerrar vista')} className={`btn shrink-0 text-sm ${wide ? '' : 'btn-ghost w-11 px-0!'}`}>
+              {wide ? t('Cerrar vista') : <Icon name="close" size={18} />}
             </button>
           </div>,
           document.body,

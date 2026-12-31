@@ -37,6 +37,14 @@ Sobre el commit `d4dbd44` (`main`, árbol limpio). La auditoría no cambió cód
 - **B16:** medido, 1 dibujo por fotograma tras tres vuelos seguidos; la versión anterior llegaba a 3.
 - **B17 y B18:** el interior sale limpio con las capas del tiempo puestas, y el interior y la atmósfera se ven enteros desde el mapa 2D o desde un país. Además, al volver al mapa 2D desde la atmósfera se ve entero si lo estaba, y empezar una partida con la atmósfera puesta ya encuadra la primera pregunta.
 
+**Móvil y accesibilidad, también el 31-dic-2026: B26, B27, B30, B31, B32, B34 y B50.** Medido en Chrome en doce tamaños, de 360x640 a 1280x720, con táctil y con ratón:
+
+- **B26:** en pantallas estrechas y bajas los controles del mapa van en fila, a la izquierda. Jugando siguen en columna, porque a la izquierda pisarían la pregunta. **Sin resolver:** jugando en una pantalla muy baja (667x330) todo se pisa: la tarjeta, las respuestas y los controles. Es el A35 de noviembre.
+- **B27:** el menú de descarga usa la misma hoja inferior que el de capas (`Sheet` en `primitives.tsx`). Las dos reciben el foco al abrirse, lo devuelven al cerrarse, y sus teclas no llegan a la partida que hay detrás.
+- **B30:** ningún titular se sale, en los 32 mapas de país, los diez idiomas y tres anchos (960 medidas).
+- **B31, B34 y B50:** nada enfocado queda detrás del pie, la letra base sigue a la del navegador, y «Repasar fallos» y «Otra partida» se quedan a la vista, también con la hoja plegada.
+- **B32:** la leyenda del planeta va en una fila que se desliza, sobre la hoja y sin pisar los controles.
+
 La primera revisión encontró dos fallos leves más, sin arreglar:
 
 - **B61.** Escribiendo, si la última pregunta no sale a la primera, su repaso empieza sin el foco en el campo. En `TypeAnswer` (`src/ui/PlayHud.tsx`), cambiar las dependencias del efecto a `[country.id, resolved]`.
@@ -46,7 +54,7 @@ La primera revisión encontró dos fallos leves más, sin arreglar:
 
 1. **Progreso y partida:** B2, B3, B4, B5, B6, B7, B8 y B11. Hecho.
 2. **«Dibujo a tinta» y globo:** B14 (resuelve B15 y parte de B22), B16, B17 y B18. Hecho.
-3. **Móvil y accesibilidad:** B27 y después B26, B30, B31, B32, B34 y B50.
+3. **Móvil y accesibilidad:** B27 y después B26, B30, B31, B32, B34 y B50. Hecho.
 4. **Rendimiento:** B44 (900 kB menos en la primera visita), B43 (de 139 a 59 MB de memoria gráfica al arrancar) y B42 (unas 5 veces menos trabajo en Explorar con el mapa quieto; menos en la portada, donde el globo gira).
 5. **Legibilidad:** B24, B49 y B56.
 6. **De horas:** B1 (respuestas escritas en geografía física), B9 (botón Atrás) y B29 (euskera y gallego).

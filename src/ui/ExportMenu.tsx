@@ -9,9 +9,10 @@ import { modeDef, resolveScope } from '../game/config';
 import { DENSITY_LABELS } from '../game/population';
 import { MASTERY_LABELS, summarize } from '../game/progress';
 import { LOCALE, t } from '../i18n';
-import { useTheme } from './hooks';
+import { useTheme, useWide } from './hooks';
 import { Icon } from './Icon';
 import { ATMOSPHERE, INTERIOR } from './planetLayers';
+import { Sheet } from './primitives';
 
 const PARTS = ['labels', 'title', 'legend', 'progress'] as const;
 type Part = (typeof PARTS)[number];
@@ -27,13 +28,16 @@ export function ExportMenu() {
   const [open, setOpen] = useState(false);
   const [parts, setParts] = useState<Record<Part, boolean>>({ labels: true, title: true, legend: true, progress: false });
   const ref = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const wide = useWide();
   const theme = useTheme();
   const def = useMapDef();
 
   useEffect(() => {
     if (!open) return;
     const close = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (!ref.current?.contains(target) && !sheetRef.current?.contains(target)) setOpen(false);
     };
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
@@ -74,6 +78,26 @@ export function ExportMenu() {
     setOpen(false);
   };
 
+  const content = (
+    <>
+      <p className="label mb-1">{t('Qué lleva la imagen')}</p>
+      {PARTS.map((part) => (
+        <label key={part} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm">
+          {PART_LABELS[part]}
+          <input type="checkbox" role="switch" checked={parts[part]} onChange={(e) => setParts({ ...parts, [part]: e.target.checked })} className="peer sr-only" />
+          <span
+            aria-hidden="true"
+            className="relative h-6 w-10 shrink-0 rounded-full border border-rule-strong bg-paper transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-[1.125rem] after:w-[1.125rem] after:rounded-full after:bg-ink-faint after:transition-transform peer-checked:border-transparent peer-checked:bg-(--accent) peer-checked:after:translate-x-4 peer-checked:after:bg-(--on-accent) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--accent)"
+          />
+        </label>
+      ))}
+      <button type="button" onClick={download} className="btn btn-accent mt-2 min-h-11 px-4 text-sm">
+        <Icon name="download" size={18} />
+        {t('Descargar PNG')}
+      </button>
+    </>
+  );
+
   return (
     <div ref={ref} className="relative">
       <button
@@ -86,24 +110,15 @@ export function ExportMenu() {
       >
         <Icon name="download" size={19} />
       </button>
-      {open && (
+      {open && wide && (
         <div className="float absolute bottom-0 right-12 flex w-60 flex-col bg-surface! px-3.5 py-3" role="group" aria-label={t('Descargar imagen')}>
-          <p className="label mb-1">{t('Qué lleva la imagen')}</p>
-          {PARTS.map((part) => (
-            <label key={part} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm">
-              {PART_LABELS[part]}
-              <input type="checkbox" role="switch" checked={parts[part]} onChange={(e) => setParts({ ...parts, [part]: e.target.checked })} className="peer sr-only" />
-              <span
-                aria-hidden="true"
-                className="relative h-6 w-10 shrink-0 rounded-full border border-rule-strong bg-paper transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-[1.125rem] after:w-[1.125rem] after:rounded-full after:bg-ink-faint after:transition-transform peer-checked:border-transparent peer-checked:bg-(--accent) peer-checked:after:translate-x-4 peer-checked:after:bg-(--on-accent) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--accent)"
-              />
-            </label>
-          ))}
-          <button type="button" onClick={download} className="btn btn-accent mt-2 min-h-11 px-4 text-sm">
-            <Icon name="download" size={18} />
-            {t('Descargar PNG')}
-          </button>
+          {content}
         </div>
+      )}
+      {open && !wide && (
+        <Sheet ref={sheetRef} title={t('Descargar imagen')} onClose={() => setOpen(false)}>
+          <div className="flex flex-col">{content}</div>
+        </Sheet>
       )}
     </div>
   );

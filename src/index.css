@@ -104,7 +104,7 @@
     background: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 16px;
+    font-size: 1rem; /* la que tenga elegida el navegador: no fijarla en píxeles */
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -244,6 +244,58 @@ p {
 
 .panel::-webkit-scrollbar {
   display: none;
+}
+
+/* Al llegar con el tabulador, lo enfocado se para antes del tirador y de la fila del pie, que lo taparían. */
+@media (max-width: 59.99rem) {
+  .panel {
+    scroll-padding: 3rem 0 9rem;
+  }
+}
+
+/* Leyenda de «El planeta» en el móvil: en una fila sobre la hoja, sin llegar a los controles del mapa. */
+@media (max-width: 59.99rem) {
+  .planet-legend {
+    left: 0.75rem;
+    right: 4rem;
+  }
+}
+
+/* En una pantalla estrecha y baja (móvil en horizontal, portátil con zoom) los controles del mapa no
+   caben en columna entre la cabecera y la hoja: van en fila, a la izquierda, y la leyenda a su lado.
+   Jugando no hay hoja, y a la izquierda pisarían la tarjeta de la pregunta: siguen en columna. */
+@media (max-width: 59.99rem) and (max-height: 50.5rem) {
+  .map-controls:not([data-playing]) {
+    left: 0.75rem;
+    right: auto;
+    &,
+    > span {
+      flex-direction: row;
+    }
+    > *,
+    > span > * {
+      border-block-width: 0;
+    }
+    > :not(:last-child),
+    > span > :not(:last-child) {
+      border-inline-end: 1px solid var(--rule);
+    }
+  }
+  .planet-legend {
+    left: 14.25rem;
+    right: 0.75rem;
+  }
+  @media (pointer: coarse) {
+    .planet-legend {
+      left: 9rem;
+    }
+  }
+  /* En horizontal llega a la altura de la tarjeta de la hora: se para antes. */
+  @media (min-width: 40rem) {
+    .planet-legend {
+      right: 9rem;
+    }
+  }
 }
 
 @media (min-width: 60rem) {

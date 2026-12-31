@@ -69,7 +69,8 @@ Numeración de pasos (`Step`) en los paneles: 1 Reto, 2 Países, 3 Preguntas.
 ## Disposición
 
 - **Móvil:** mapa arriba, hoja abajo; la cabecera se reduce al logotipo y un menú; los menús de
-  capas y descarga se abren como hoja inferior.
+  capas y descarga se abren como hoja inferior. Si la pantalla es además baja (móvil en horizontal),
+  los controles del mapa van en fila.
 - **Ancho (≥ 60 rem):** panel a la izquierda de 40 rem con el contenido en 30; el globo se descentra
   para quedar en el hueco libre; controles del mapa abajo a la derecha; tarjeta de tiempo real
   arriba a la derecha (se pliega al tocar la hora).

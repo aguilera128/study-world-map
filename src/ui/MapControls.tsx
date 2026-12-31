@@ -1,6 +1,5 @@
 import { DENSITY_LABELS } from '../game/population';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { getEngine } from '../app/engineRef';
 import { LAYERS, offInGame, showWhole, useApp, useSettings, type LayerId } from '../app/store';
 import { DONATE } from '../app/site';
@@ -15,6 +14,7 @@ import { useTheme, useWide } from './hooks';
 import { ExportMenu } from './ExportMenu';
 import { Icon, type IconName } from './Icon';
 import { LayerIcon, PortalIcon } from './LayerIcon';
+import { Sheet } from './primitives';
 import { LOCALE, t } from '../i18n';
 import { TEMP_STOPS } from '../weather/format';
 
@@ -261,23 +261,10 @@ function LayersMenu() {
       )}
       {open &&
         !wide &&
-        // En el móvil, una hoja que sube desde abajo: caben todas las capas con interruptores grandes.
-        // Va en <body> porque los controles del mapa se mueven con `transform` y la sacarían de sitio.
-        createPortal(
-          <div ref={sheetRef} className="fixed inset-0 z-50 flex flex-col justify-end">
-            <button type="button" aria-label={t('Cerrar')} onClick={() => setOpen(false)} className="absolute inset-0 bg-[rgb(var(--shadow)/0.45)]" />
-            <div className="thin-scroll relative max-h-[78dvh] overflow-y-auto overscroll-contain rounded-t-[20px] border-t border-rule-strong bg-surface px-5 pb-6 pt-3" role="dialog" aria-label={t('Capas del mapa')}>
-              <div className="sticky top-0 z-10 -mx-5 mb-2 flex items-center justify-between bg-surface px-5 py-2">
-                <h2 className="display text-xl">{t('Capas del mapa')}</h2>
-                <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost min-h-10 px-3 text-sm">
-                  {t('Cerrar')}
-                </button>
-              </div>
-              <div className="grid grid-cols-1 gap-4">{content}</div>
-            </div>
-          </div>,
-          document.body,
-        )}
+        // En el móvil caben así todas las capas con interruptores grandes.
+        <Sheet ref={sheetRef} title={t('Capas del mapa')} onClose={() => setOpen(false)}>
+          <div className="grid grid-cols-1 gap-4">{content}</div>
+        </Sheet>}
     </div>
   );
 }
@@ -315,7 +302,8 @@ export function MapControls() {
     <>
       <div
         // Por encima de la tarjeta de la hora (z-30): si el menú de capas llega hasta ella, la tapa él.
-        className={`float fixed right-3 z-[31] flex flex-col divide-y divide-rule wide:right-8 ${settled ? 'transition-[bottom] duration-300' : ''}`}
+        className={`map-controls float fixed right-3 z-[31] flex flex-col divide-y divide-rule wide:right-8 ${settled ? 'transition-[bottom] duration-300' : ''}`}
+        data-playing={screen === 'play' || undefined}
         style={{ bottom: Math.max(donate ? 44 : 16, pad.bottom + 12) }}
       >
         {/* En pantallas táctiles el zoom se hace pellizcando: solo queda la vuelta a la vista general. */}

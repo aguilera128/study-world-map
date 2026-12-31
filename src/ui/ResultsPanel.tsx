@@ -9,7 +9,7 @@ import type { Country } from '../atlas/types';
 import { modeDef, type GameConfig } from '../game/config';
 import type { Outcome } from '../game/progress';
 import { gradeLabel, missed, score } from '../game/session';
-import { useLast } from './hooks';
+import { useLast, useWide } from './hooks';
 import { Icon } from './Icon';
 import { Flag, Panel } from './primitives';
 import { Ranking } from './Ranking';
@@ -64,6 +64,13 @@ export function ResultsPanel() {
   const perfect = result.first === result.total;
   const lists = useSettings((s) => s.lists);
   const ranking = rankingOf(session.config, { daily, review: reviewOnly, lists });
+
+  const wide = useWide();
+  const change = (
+    <button type="button" onClick={() => go('home')} className="btn btn-ghost min-h-12 px-4">
+      {t('Cambiar de reto')}
+    </button>
+  );
 
   return (
     <Panel label={t('Resultado')}>
@@ -183,7 +190,12 @@ export function ResultsPanel() {
         </div>
       )}
 
-      <div className="mt-7 flex flex-wrap gap-2.5" style={order(5)}>
+      {/* En el móvil, lo que sigue a la partida se queda pegado al borde de la hoja, como «Empezar». */}
+      <div
+        data-sheet-foot
+        className="sticky bottom-0 z-10 -mx-5 mt-5 flex flex-wrap gap-2.5 border-t border-rule bg-surface px-5 py-3 wide:static wide:mx-0 wide:mt-7 wide:border-0 wide:bg-transparent wide:p-0"
+        style={order(5)}
+      >
         {toReview.length > 0 && (
           <button type="button" onClick={() => start(toReview)} className="btn btn-accent min-h-12 px-5">
             <Icon name="replay" size={18} />
@@ -193,10 +205,9 @@ export function ResultsPanel() {
         <button type="button" onClick={() => start()} className={`btn min-h-12 px-5 ${toReview.length ? '' : 'btn-accent'}`}>
           {t('Otra partida')}
         </button>
-        <button type="button" onClick={() => go('home')} className="btn btn-ghost min-h-12 px-4">
-          {t('Cambiar de reto')}
-        </button>
+        {wide && change}
       </div>
+      {!wide && change}
       <SyncOffer style={order(6)} />
     </Panel>
   );
