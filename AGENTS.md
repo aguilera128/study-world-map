@@ -147,6 +147,8 @@ docs/                  planes y propuestas con fecha
   piden en cuanto llega el atlas (`load` en `store.ts`), antes de que exista el motor. Una textura
   de imagen nueva se crea con `image()` en `MapEngine.ts`, no con `TextureLoader`: decodificar en
   el hilo principal bloquea la página hasta un segundo en un móvil.
+- Las pantallas no tienen dirección: el botón Atrás lo lleva `src/app/back.ts`. Lo que se abra encima de una
+  pantalla y Atrás deba cerrar pone su cierre en `closeSheet` (`store.ts`), como hace `Sheet`.
 - En desarrollo, tras editar un módulo puede salir en consola
   «Cannot read properties of null (reading 'countries')»: es de la recarga en caliente, no un fallo.
 

@@ -257,6 +257,9 @@ export function PlanetButton({ labels }: { labels: string }) {
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+    if (!open) return;
+    useApp.setState({ closeSheet: () => setOpen(false) });
+    return () => useApp.setState({ closeSheet: null });
   }, [open]);
 
   const layers = tab === 'interior' ? [...INTERIOR].reverse() : ATMOSPHERE;

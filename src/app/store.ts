@@ -396,6 +396,10 @@ interface AppState {
   /** Repaso de fallos o reto del día repetido: no cuenta para récords ni para el ranking. */
   reviewOnly: boolean;
   newBest: boolean;
+  /** Se está preguntando si se sale de la partida. */
+  quitting: boolean;
+  /** Cierra la hoja o la ventana abierta sobre la pantalla (null si no hay): es lo primero que hace Atrás. */
+  closeSheet: (() => void) | null;
   /** Fecha del reto del día en curso (null en una partida normal). */
   daily: string | null;
   labels: MapLabel[];
@@ -422,6 +426,7 @@ interface AppState {
   startDaily(): void;
   answer(answer: Answer): void;
   next(): void;
+  setQuitting(quitting: boolean): void;
   select(index: number, fly?: boolean): void;
   setExploreScope(scope: string): void;
   mapClick(hit: PointerInfo): void;
@@ -551,6 +556,8 @@ export const useApp = create<AppState>()((set, get) => {
     reviewOnly: false,
     daily: null,
     newBest: false,
+    quitting: false,
+    closeSheet: null,
     labels: [],
     selected: -1,
     exploreScope: 'mundo',
@@ -609,6 +616,7 @@ export const useApp = create<AppState>()((set, get) => {
         screen,
         // Quien se va a otra pantalla deja de esperar el mapa: al llegar lo sacaría de ella.
         pendingMap: null,
+        quitting: false,
         labels: [],
         session: screen === 'play' || screen === 'results' ? get().session : null,
         selected: screen === 'explore' ? get().selected : -1,
@@ -637,7 +645,7 @@ export const useApp = create<AppState>()((set, get) => {
       const session = createSession(atlas, config, scope, useProgress.getState().progress, Date.now(), { only });
       // Sin preguntas la partida nacería terminada y la pantalla de juego se quedaría vacía y sin salida.
       if (!session.total) return;
-      set({ session, pendingMap: null, screen: 'play', reviewOnly: !!only, newBest: false, daily: null, labels: [], selected: -1 });
+      set({ session, pendingMap: null, screen: 'play', quitting: false, reviewOnly: !!only, newBest: false, daily: null, labels: [], selected: -1 });
       frameQuestion(session, true);
     },
 
@@ -652,7 +660,7 @@ export const useApp = create<AppState>()((set, get) => {
       const session = createSession(atlas, config, scope, {}, Date.now(), { rng: dailyRng(key) });
       // Repetirlo ya sabiendo las respuestas es un repaso: ni cambia la nota ni va al ranking.
       const reviewOnly = useProgress.getState().daily?.date === key;
-      set({ session, pendingMap: null, screen: 'play', reviewOnly, newBest: false, daily: key, labels: [], selected: -1 });
+      set({ session, pendingMap: null, screen: 'play', quitting: false, reviewOnly, newBest: false, daily: key, labels: [], selected: -1 });
       frameQuestion(session, true);
     },
 
@@ -720,6 +728,8 @@ export const useApp = create<AppState>()((set, get) => {
       set({ session: next, labels: [] });
       frameQuestion(next, false);
     },
+
+    setQuitting: (quitting) => set({ quitting }),
 
     select: (index, fly = false) => {
       set({ selected: index });

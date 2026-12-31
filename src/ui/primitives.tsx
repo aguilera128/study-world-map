@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
+import { useApp } from '../app/store';
 import { t } from '../i18n';
 import { usePad, useWide } from './hooks';
 
@@ -129,9 +130,13 @@ export function Sheet({ ref, title, onClose, children }: { ref: Ref<HTMLDivEleme
   useEffect(() => {
     const opener = document.activeElement;
     panel.current?.focus({ preventScroll: true });
+    useApp.setState({ closeSheet: onClose });
     return () => {
+      useApp.setState({ closeSheet: null });
       if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
     };
+    // (solo al abrir y al cerrar: `onClose` cambia en cada dibujo, pero siempre hace lo mismo)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return createPortal(
     <div

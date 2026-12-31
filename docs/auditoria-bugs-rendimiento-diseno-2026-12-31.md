@@ -59,6 +59,8 @@ Sobre el commit `d4dbd44` (`main`, árbol limpio). La auditoría no cambió cód
 
 **Respuestas escritas en geografía física, también el 31-dic-2026: B1.** Cada accidente admite su nombre con la palabra que dice qué es y sin ella, en los diez idiomas («Río Tíber», «Mediterráneo», «Etna», «Cordillera de los Andes»). Las palabras están en `scripts/data/fisico-nombres.mjs` y se aplican al generar el atlas. No vale lo que serviría para dos accidentes («Alaska»), lo de otra clase («Lago Tíber») ni, salvo en las islas, el nombre de un país a secas («México» por el golfo). Todos los nombres que valían antes siguen valiendo. Al comparar cuentan también los países de fondo: «Antártida» no pasa por errata de la península Antártica. En Explorar, el buscador pone primero la coincidencia exacta. **Queda:** en inglés los datos rotulan el lago Victoria como «Nyanza»; se admite «Lake Victoria», pero el rótulo sigue igual.
 
+**Botón Atrás, también el 31-dic-2026: B9.** Atrás vuelve a la portada desde cualquier pantalla; jugando pregunta «¿Salir de la partida?» y, otra vez, sale; con una hoja o «El planeta» abiertos, solo los cierra; desde la portada sale de la web. Lo lleva `src/app/back.ts` con entradas numeradas en el historial, que se añaden siempre con un clic del usuario: Chrome se salta las que una página añade por su cuenta. Incrustada en otra página no toca el historial. **Sin comprobar:** el gesto de volver en un móvil real y Safari.
+
 La primera revisión encontró dos fallos leves más, sin arreglar:
 
 - **B61.** Escribiendo, si la última pregunta no sale a la primera, su repaso empieza sin el foco en el campo. En `TypeAnswer` (`src/ui/PlayHud.tsx`), cambiar las dependencias del efecto a `[country.id, resolved]`.
@@ -71,7 +73,7 @@ La primera revisión encontró dos fallos leves más, sin arreglar:
 3. **Móvil y accesibilidad:** B27 y después B26, B30, B31, B32, B34 y B50. Hecho.
 4. **Rendimiento:** B42, B43 y B44, sin reducir la imagen del cielo. Hecho. B43 (de 139 a 59 MB de memoria gráfica al arrancar) y B42 (unas 5 veces menos trabajo en Explorar con el mapa quieto; menos en la portada, donde el globo gira).
 5. **Legibilidad:** B24, B49 y B56. Hecho.
-6. **De horas:** B1 (respuestas escritas en geografía física; hecho), B9 (botón Atrás) y B29 (euskera y gallego).
+6. **De horas:** B1 (respuestas escritas en geografía física; hecho), B9 (botón Atrás; hecho) y B29 (euskera y gallego).
 
 En cada hallazgo, «minutos» u «horas» es una estimación del trabajo.
 

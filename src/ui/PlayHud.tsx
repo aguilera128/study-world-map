@@ -253,7 +253,8 @@ export function PlayHud() {
   const answer = useApp((s) => s.answer);
   const next = useApp((s) => s.next);
   const go = useApp((s) => s.go);
-  const [quitting, setQuitting] = useState(false);
+  const quitting = useApp((s) => s.quitting);
+  const setQuitting = useApp((s) => s.setQuitting);
   const topRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   usePad(topRef, 'top');
@@ -278,7 +279,7 @@ export function PlayHud() {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Escape') {
-        setQuitting((q) => !q);
+        setQuitting(!quitting);
         return;
       }
       if (quitting) return;
@@ -297,7 +298,7 @@ export function PlayHud() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [resolved, input, question, answer, next, quitting, settled]);
+  }, [resolved, input, question, answer, next, quitting, setQuitting, settled]);
 
   if (!question) return null;
   const country = atlas.countries[question.country];

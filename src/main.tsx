@@ -5,17 +5,19 @@ import './index.css';
 // El diccionario del idioma tiene que estar cargado antes de importar la aplicación: muchos módulos
 // traducen sus textos al evaluarse (los títulos de los retos, las etiquetas de las capas…).
 await initI18n();
-const [{ default: App }, { getEngine }, { followOtherTabs, useApp, useProgress, useSettings }, { initSync }] = await Promise.all([
+const [{ default: App }, { getEngine }, { followOtherTabs, useApp, useProgress, useSettings }, { initSync }, { followBackButton }] = await Promise.all([
   import('./App'),
   import('./app/engineRef'),
   import('./app/store'),
   import('./app/sync'),
+  import('./app/back'),
 ]);
 
 // Sin <StrictMode>: en desarrollo montaría dos veces el lienzo y crearía dos contextos WebGL.
 createRoot(document.getElementById('root')!).render(<App />);
 // Progreso y listas al día entre las pestañas de este navegador.
 followOtherTabs();
+followBackButton();
 // Progreso compartido entre dispositivos, si este tiene un código (src/app/sync.ts).
 initSync();
 
