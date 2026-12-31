@@ -77,6 +77,9 @@ docs/                  planes y propuestas con fecha
 - El catalán usa formas valencianas (aprén, meua, eixir) y el portugués es el de Brasil.
 - Los nombres de países, accidentes, corrientes y placas no están en los diccionarios sino en los
   datos (`public/data/**/names.<idioma>.json`, `corrientes.json`, `tectonica.json`).
+- Las otras formas de escribir un accidente geográfico («Río Tíber», «Mediterráneo») salen de las
+  palabras genéricas de cada idioma, en `scripts/data/fisico-nombres.mjs`: un idioma nuevo necesita las
+  suyas. `build-fisico.mjs` descarta las que valdrían para dos accidentes o son el nombre de un país.
 - Los textos legales van aparte, un fichero por idioma con la misma estructura
   (`scripts/data/legales/<idioma>.mjs`): el original es `es.mjs` y los demás son su traducción, que
   empieza avisando de que en caso de duda manda el español. Cada fichero da también el tramo de la

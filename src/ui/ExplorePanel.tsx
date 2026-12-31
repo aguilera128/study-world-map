@@ -163,9 +163,11 @@ export function ExplorePanel() {
     const sorted = [...pool].sort((a, b) => a.name.localeCompare(b.name, LOCALE));
     if (!q) return sorted;
     const keys = (c: Country) => [c.name, ...c.aliases, c.capital ?? ''].map(normalize).filter(Boolean);
-    const starts = sorted.filter((c) => keys(c).some((k) => k.startsWith(q)));
-    const contains = sorted.filter((c) => !starts.includes(c) && keys(c).some((k) => k.includes(q)));
-    return [...starts, ...contains];
+    // Primero el que se llama justo así (Intro abre el primero): «Siberia» antes que «Siberia Occidental».
+    const exact = sorted.filter((c) => keys(c).includes(q));
+    const starts = sorted.filter((c) => !exact.includes(c) && keys(c).some((k) => k.startsWith(q)));
+    const contains = sorted.filter((c) => !exact.includes(c) && !starts.includes(c) && keys(c).some((k) => k.includes(q)));
+    return [...exact, ...starts, ...contains];
   }, [atlas, scope, q]);
 
   const pick = (country: Country) => {

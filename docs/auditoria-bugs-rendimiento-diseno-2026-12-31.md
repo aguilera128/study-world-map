@@ -51,6 +51,14 @@ Sobre el commit `d4dbd44` (`main`, árbol limpio). La auditoría no cambió cód
 - **B42:** el punto «Tú» y el Sol laten cuatro veces y se paran; detrás del globo no se animan. En Explorar, en un móvil emulado, los recálculos de estilo pasan de 60 por segundo a 0 y el hilo principal, del 8,5 al 1,8 %. Con «reducir movimiento» también quedan en 0.
 - **B44:** la Vía Láctea y las estrellas débiles se piden cuando han acabado las demás imágenes (`bitmapsSettled` en `src/engine/bitmaps.ts`); las brillantes, desde el principio. En un móvil emulado a 1,6 Mbps, el fondo marino llega a los 9,5 s en vez de a los 12,3 y el relieve, a los 8,9 en vez de a los 10,4; el cielo acaba casi a la vez que antes (19,3 y 19,1 s). A 4 Mbps se gana cerca de 1 s en el fondo marino y 0,6 en el relieve. La imagen **no se reduce**: a 2048×1024 pesaba 322 kB en vez de 1.458, pero pierde calidad a la vista (decisión del autor).
 
+**Legibilidad, también el 31-dic-2026: B24, B49 y B56.**
+
+- **B24:** un velo del color del papel detrás de la barra (`.top-veil`), por debajo de los paneles y de la tarjeta de la pregunta. En tema oscuro, el contraste más bajo pasa de 1,71 a 5,31:1 (mapa político, foto de satélite y zonas polares, en escritorio y móvil). «Apoya el proyecto» lleva fondo propio.
+- **B49:** la leyenda de climas o de densidad se queda sobre el mapa en la portada, en Explorar y al editar una lista; en el móvil, en una fila que se desliza. No sale con la capa de temperatura, que cambia esos colores. Las leyendas de temperatura, lluvia y satélites siguen solo en el menú. En el menú de capas va ahora junto a sus interruptores.
+- **B56:** 5,61:1 en oscuro y 5,17:1 en claro. Lo vigila `src/contrast.test.ts`.
+
+**Respuestas escritas en geografía física, también el 31-dic-2026: B1.** Cada accidente admite su nombre con la palabra que dice qué es y sin ella, en los diez idiomas («Río Tíber», «Mediterráneo», «Etna», «Cordillera de los Andes»). Las palabras están en `scripts/data/fisico-nombres.mjs` y se aplican al generar el atlas. No vale lo que serviría para dos accidentes («Alaska»), lo de otra clase («Lago Tíber») ni, salvo en las islas, el nombre de un país a secas («México» por el golfo). Todos los nombres que valían antes siguen valiendo. Al comparar cuentan también los países de fondo: «Antártida» no pasa por errata de la península Antártica. En Explorar, el buscador pone primero la coincidencia exacta. **Queda:** en inglés los datos rotulan el lago Victoria como «Nyanza»; se admite «Lake Victoria», pero el rótulo sigue igual.
+
 La primera revisión encontró dos fallos leves más, sin arreglar:
 
 - **B61.** Escribiendo, si la última pregunta no sale a la primera, su repaso empieza sin el foco en el campo. En `TypeAnswer` (`src/ui/PlayHud.tsx`), cambiar las dependencias del efecto a `[country.id, resolved]`.
@@ -62,8 +70,8 @@ La primera revisión encontró dos fallos leves más, sin arreglar:
 2. **«Dibujo a tinta» y globo:** B14 (resuelve B15 y parte de B22), B16, B17 y B18. Hecho.
 3. **Móvil y accesibilidad:** B27 y después B26, B30, B31, B32, B34 y B50. Hecho.
 4. **Rendimiento:** B42, B43 y B44, sin reducir la imagen del cielo. Hecho. B43 (de 139 a 59 MB de memoria gráfica al arrancar) y B42 (unas 5 veces menos trabajo en Explorar con el mapa quieto; menos en la portada, donde el globo gira).
-5. **Legibilidad:** B24, B49 y B56.
-6. **De horas:** B1 (respuestas escritas en geografía física), B9 (botón Atrás) y B29 (euskera y gallego).
+5. **Legibilidad:** B24, B49 y B56. Hecho.
+6. **De horas:** B1 (respuestas escritas en geografía física; hecho), B9 (botón Atrás) y B29 (euskera y gallego).
 
 En cada hallazgo, «minutos» u «horas» es una estimación del trabajo.
 

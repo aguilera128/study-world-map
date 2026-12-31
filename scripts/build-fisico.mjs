@@ -16,6 +16,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { normalize } from '../src/game/text.ts';
+import { nombrePropio, otrasFormas } from './data/fisico-nombres.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'public', 'data');
@@ -57,21 +59,42 @@ const TIPO = {
   lago: { es: 'lago', en: 'lake', fr: 'lac', de: 'See', it: 'lago', pt: 'lago', ca: 'llac', gl: 'lago', eu: 'aintzira', zh: '湖' },
 };
 const YA_LO_DICE = /(^|[\s-])(río|rio|river|fleuve|fluss|fiume|riu|ibaia|lago|lake|lac|see|llac|aintzira|mar|sea|mer|meer|itsasoa)([\s-]|$)|[河江湖海]/i;
-/** Nombre de un elemento en un idioma y los que también valen al escribirlo. */
-function nombre(f, idioma) {
-  const propio = f.names[idioma] ?? f.names.en ?? f.names.es;
-  const tipo = TIPO[f.kind]?.[idioma];
-  const n = tipo && !YA_LO_DICE.test(propio) ? `${propio} (${tipo})` : propio;
-  const alias = [...new Set([propio, f.names.es].filter((a) => a !== n))];
-  return { n, a: alias.length ? alias : undefined };
+/**
+ * Nombre de cada elemento en un idioma y los que también valen al escribirlo: el suyo sin la aclaración,
+ * el español y las otras formas de decirlo, si no podrían ser también las de otro elemento.
+ */
+function nombres(idioma) {
+  // «México» a secas es el país, no el golfo; en las islas («Isla de Taiwán») sí es lo mismo.
+  const traducidos = idioma === 'es' ? null : JSON.parse(readFileSync(join(DATA, `names.${idioma}.json`), 'utf8')).countries;
+  const paises = new Set(mundo.countries.filter((c) => c.kind === 'country').flatMap((c) => (traducidos ? [traducidos[c.id].n, ...(traducidos[c.id].a ?? [])] : [c.name, ...(c.aliases ?? [])])).map(normalize));
+  const lista = elementos.map((f) => {
+    const propio = f.names[idioma] ?? f.names.en ?? f.names.es;
+    const tipo = TIPO[f.kind]?.[idioma];
+    const n = tipo && !YA_LO_DICE.test(propio) ? `${propio} (${tipo})` : propio;
+    // Sin nombre en este idioma se rotula en inglés: valen sus formas y las del nombre español dichas en
+    // este idioma («Monte Etna» en gallego).
+    const formas = f.names[idioma] ? otrasFormas(propio, f, idioma) : [...otrasFormas(propio, f, 'en'), ...otrasFormas(nombrePropio(f.names.es, f.kind, 'es'), f, idioma)];
+    const otras = formas.filter((forma) => f.kind === 'isla' || !paises.has(normalize(forma)));
+    return { id: f.id, n, fijos: [propio, f.names.es], otras };
+  });
+  const duenos = new Map();
+  for (const e of lista) for (const forma of [e.n, ...e.fijos, ...e.otras]) duenos.set(normalize(forma), (duenos.get(normalize(forma)) ?? new Set()).add(e.id));
+  return new Map(
+    lista.map((e) => {
+      const vistos = new Set([normalize(e.n)]);
+      const alias = [...e.fijos, ...e.otras.filter((forma) => duenos.get(normalize(forma)).size === 1)].filter((forma) => forma !== e.n && !vistos.has(normalize(forma)) && vistos.add(normalize(forma)));
+      return [e.id, { n: e.n, a: alias.length ? alias : undefined }];
+    }),
+  );
 }
 
+const enEspanol = nombres('es');
 // Solo los accidentes: los países de fondo los pone la aplicación desde el atlas del mundo (`base`).
 const entidades = elementos.map((f) => {
   const [lon, lat] = f.at;
   const m = MARGEN[f.kind];
   const marco = [red(Math.max(lon - m, -180)), red(Math.max(lat - m * 0.6, -85)), red(Math.min(lon + m, 180)), red(Math.min(lat + m * 0.6, 85))];
-  const { n, a } = nombre(f, 'es');
+  const { n, a } = enEspanol.get(f.id);
   return { id: f.id, a2: null, name: n, aliases: a, kind: 'country', bbox: [lon, lat, lon, lat], frame: marco, anchor: [lon, lat], size: 0, polys: [], regions: [grupoDe(f.kind)], color: 0 };
 });
 
@@ -95,11 +118,8 @@ writeFileSync(join(destino, 'atlas.json'), json);
 // nombre en español.
 let sinNombre = 0;
 for (const idioma of IDIOMAS) {
-  const countries = {};
-  for (const f of elementos) {
-    if (!f.names[idioma]) sinNombre++;
-    countries[f.id] = nombre(f, idioma);
-  }
+  sinNombre += elementos.filter((f) => !f.names[idioma]).length;
+  const countries = Object.fromEntries(nombres(idioma));
   const regions = Object.fromEntries(Object.entries(GRUPOS).map(([clave, g]) => [clave, g.nombre[idioma]]));
   writeFileSync(join(destino, `names.${idioma}.json`), JSON.stringify({ regions, continents: {}, countries }));
 }

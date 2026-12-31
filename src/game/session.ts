@@ -307,7 +307,9 @@ export function isRightOption(config: GameConfig, target: Country, question: Que
 
 function isRightText(atlas: Atlas, session: Session, question: Question, text: string): boolean {
   const target = atlas.countries[question.country];
-  const others = atlas.quizzable.filter((i) => i !== question.country).map((i) => atlas.countries[i]);
+  // En geografía física cuentan también los países de fondo, que no se preguntan: «Antártida» no es una
+  // errata de la península Antártica, ni «India» del océano Índico.
+  const others = atlas.countries.filter((c, i) => i !== question.country && (atlas.quizzable.includes(i) || (atlas.map === 'fisico' && c.kind === 'context')));
   if (session.config.mode === 'capital') {
     return matchesAnswer(
       text,
