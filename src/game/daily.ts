@@ -45,9 +45,24 @@ export interface DailyRecord {
 /** Resultado de jugar el reto de `key` con nota `grade`, dado lo guardado hasta ahora. */
 export function recordDaily(previous: DailyRecord | null, key: string, grade: number): DailyRecord {
   if (!previous) return { date: key, grade, streak: 1 };
-  if (previous.date === key) return previous;
-  const consecutive = dayNumber(key) - dayNumber(previous.date) === 1;
-  return { date: key, grade, streak: consecutive ? previous.streak + 1 : 1 };
+  const days = dayNumber(key) - dayNumber(previous.date);
+  // También si ya consta el del día siguiente: el de ayer, terminado tarde, no deshace el de hoy. (Uno
+  // más lejano es de un reloj mal puesto: no cuenta.)
+  if (days === 0 || days === -1) return previous;
+  return { date: key, grade, streak: days === 1 ? previous.streak + 1 : 1 };
+}
+
+/**
+ * Junta lo guardado del reto del día en dos sitios. Cada registro es un tramo de días seguidos que
+ * acaba en su fecha: si los dos se tocan o se solapan, la racha empieza donde el más antiguo; si no,
+ * vale el más reciente tal cual. La nota es la del día más reciente.
+ */
+export function mergeDaily(a: DailyRecord | null, b: DailyRecord | null): DailyRecord | null {
+  if (!a || !b) return a ?? b;
+  const [last, other] = a.date > b.date || (a.date === b.date && a.streak >= b.streak) ? [a, b] : [b, a];
+  const firstDay = (r: DailyRecord) => dayNumber(r.date) - r.streak + 1;
+  if (dayNumber(other.date) < firstDay(last) - 1) return last;
+  return { ...last, streak: dayNumber(last.date) - Math.min(firstDay(last), firstDay(other)) + 1 };
 }
 
 /** Racha vigente hoy: se mantiene si se jugó hoy o ayer; si no, se ha roto. */

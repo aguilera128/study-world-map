@@ -485,6 +485,7 @@ const eu: Record<string, string> = {
   'día': 'egun',
   'días': 'egun',
   'Reto del día de Study World Map ({mode}): {grade} sobre 10. Racha: {streak}.': 'Study World Mapen eguneko erronka ({mode}): 10etik {grade}. Bolada: {streak}.',
+  'Repetido: solo cuenta la primera vez que lo terminas.': 'Errepikatua: amaitzen duzun lehen aldia bakarrik zenbatzen da.',
   'Resultado compartido': 'Emaitza partekatuta',
   'Compartir resultado': 'Partekatu emaitza',
   // ── España por provincias ──

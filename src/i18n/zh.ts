@@ -483,6 +483,7 @@ const zh: Record<string, string> = {
   'día': '天',
   'días': '天',
   'Reto del día de Study World Map ({mode}): {grade} sobre 10. Racha: {streak}.': 'Study World Map 每日挑战（{mode}）：{grade} / 10。连续：{streak}。',
+  'Repetido: solo cuenta la primera vez que lo terminas.': '重复挑战：只计入第一次完成的成绩。',
   'Resultado compartido': '成绩已分享',
   'Compartir resultado': '分享成绩',
   // ── España por provincias ──

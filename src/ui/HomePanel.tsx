@@ -55,6 +55,7 @@ const MODE_GROUPS: { title: string; ids: ModeId[] }[] = [
  */
 function DailyChip() {
   const startDaily = useApp((s) => s.startDaily);
+  const loading = useApp((s) => !!s.pendingMap);
   const record = useProgress((s) => s.daily);
   const today = dailyKey(new Date());
   const mode = modeDef(dailyConfig(today).mode);
@@ -66,6 +67,7 @@ function DailyChip() {
     <button
       type="button"
       onClick={startDaily}
+      disabled={loading}
       title={label}
       aria-label={label}
       // El área que se pulsa es más alta que la píldora (44 px), sin que la fila crezca.
@@ -91,6 +93,8 @@ export function HomePanel() {
   const def = useMapDef();
   const setMap = useApp((s) => s.setMap);
   const start = useApp((s) => s.start);
+  // Con otro mapa en camino no se empieza: se jugaría en el anterior, que ya no es el marcado.
+  const loading = useApp((s) => !!s.pendingMap);
   const go = useApp((s) => s.go);
   const config = useSettings((s) => s.config);
   const lists = useSettings((s) => s.lists);
@@ -230,7 +234,7 @@ export function HomePanel() {
         className="sticky bottom-0 z-10 -mx-5 mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-rule bg-surface px-5 py-3 wide:static wide:mx-0 wide:mt-6 wide:border-0 wide:bg-transparent wide:p-0"
         style={order(6)}
       >
-        <button type="button" onClick={() => start()} disabled={!total} className="btn btn-accent min-h-12 shrink-0 px-3.5 text-base wide:min-h-13 wide:px-7 wide:text-lg">
+        <button type="button" onClick={() => start()} disabled={!total || loading} className="btn btn-accent min-h-12 shrink-0 px-3.5 text-base wide:min-h-13 wide:px-7 wide:text-lg">
           {t('Empezar')}
           <Icon name="arrow" size={20} />
         </button>

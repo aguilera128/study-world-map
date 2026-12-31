@@ -153,29 +153,33 @@ export function ResultsPanel() {
             <Icon name="flame" size={17} className="text-accent" />
             {t('Racha')}: {plural(streak, t('día'), t('días'))}
           </span>
-          <button
-            type="button"
-            className="btn min-h-10 px-4 text-sm"
-            onClick={async () => {
-              const text = t('Reto del día de Study World Map ({mode}): {grade} sobre 10. Racha: {streak}.', {
-                mode: mode.title,
-                grade: formatGrade(result.grade),
-                streak: plural(streak, t('día'), t('días')),
-              });
-              const url = window.location.origin + window.location.pathname;
-              try {
-                // En el móvil abre el menú de compartir; en el escritorio se copia al portapapeles.
-                if (navigator.share) await navigator.share({ text, url });
-                else await navigator.clipboard.writeText(`${text} ${url}`);
-                setShared(true);
-              } catch {
-                // Compartir cancelado o portapapeles sin permiso: no pasa nada.
-              }
-            }}
-          >
-            <Icon name={shared ? 'check' : 'link'} size={16} />
-            {shared ? t('Resultado compartido') : t('Compartir resultado')}
-          </button>
+          {reviewOnly ? (
+            <p className="text-sm text-ink-soft">{t('Repetido: solo cuenta la primera vez que lo terminas.')}</p>
+          ) : (
+            <button
+              type="button"
+              className="btn min-h-10 px-4 text-sm"
+              onClick={async () => {
+                const text = t('Reto del día de Study World Map ({mode}): {grade} sobre 10. Racha: {streak}.', {
+                  mode: mode.title,
+                  grade: formatGrade(result.grade),
+                  streak: plural(streak, t('día'), t('días')),
+                });
+                const url = window.location.origin + window.location.pathname;
+                try {
+                  // En el móvil abre el menú de compartir; en el escritorio se copia al portapapeles.
+                  if (navigator.share) await navigator.share({ text, url });
+                  else await navigator.clipboard.writeText(`${text} ${url}`);
+                  setShared(true);
+                } catch {
+                  // Compartir cancelado o portapapeles sin permiso: no pasa nada.
+                }
+              }}
+            >
+              <Icon name={shared ? 'check' : 'link'} size={16} />
+              {shared ? t('Resultado compartido') : t('Compartir resultado')}
+            </button>
+          )}
         </div>
       )}
 

@@ -337,7 +337,8 @@ function resolve(atlas: Atlas, session: Session, outcome: Outcome, now: number, 
     queue = [...queue.slice(0, at), makeQuestion(atlas, session.config, session.pool, country, true, rng), ...queue.slice(at)];
     requeued = [...requeued, country];
   }
-  const streak = outcome === 'first' ? session.streak + 1 : 0;
+  // La racha es de aciertos a la primera: un repaso, cuya solución se acaba de ver, ni suma ni resta.
+  const streak = review ? session.streak : outcome === 'first' ? session.streak + 1 : 0;
   return {
     ...session,
     queue,

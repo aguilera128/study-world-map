@@ -206,6 +206,10 @@ repositorio: se descargan a una carpeta temporal cuando hay que regenerar.
 - La cadena de conexión está en `.env.local` (ignorado por git) y en Vercel como variable *Sensitive*.
   **No se imprime ni se copia nunca**: solo se revisan nombres y forma.
 - El código de sincronización viaja en la cabecera `X-Sync-Code`, no en la dirección.
+- Con la web abierta en varias pestañas, cada una escribe su copia entera del progreso: por eso todas releen
+  lo que guardan las demás (`followOtherTabs` en `store.ts`) y siguen su código (`followCode` en `sync.ts`).
+  Las dos cosas van juntas: sin la segunda, una pestaña subiría a un código el progreso de otro. Lo cubre
+  `src/app/tabs.test.ts`.
 - **Ranking:** tabla `ranking(id, category, nick, country, grade, ms, created_at)`, con los diez
   mejores de cada categoría (mapa/reto/respuesta/zona/preguntas, o `dia/<fecha>`). Solo se publica si
   quien juega pulsa «Publicar»; el apodo es texto libre con aviso y filtro (`cleanNick`), y el país

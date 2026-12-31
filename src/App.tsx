@@ -61,8 +61,8 @@ export default function App() {
     if (!shared && !preset) return;
     const settings = useSettings.getState();
     if (shared) {
-      // Las listas son del mapa del mundo.
-      settings.saveList(shared);
+      // Las listas son del mapa del mundo. Si ya se recibió, se queda como esté: puede haberse editado.
+      if (!settings.lists.some((l) => l.id === shared.id)) settings.saveList(shared);
       settings.setConfig({ map: 'world', scope: shared.id });
     }
     if (preset) settings.setConfig(preset);

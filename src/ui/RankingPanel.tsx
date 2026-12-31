@@ -91,7 +91,7 @@ export function RankingPanel() {
         className="mt-4"
         onChange={(map) => {
           // Cambiar de mapa lleva a la portada: se vuelve aquí en cuanto está cargado.
-          void setMap(map).then(() => go('ranking'));
+          void setMap(map).then((opened) => opened && go('ranking'));
         }}
       />
 

@@ -484,6 +484,7 @@ const gl: Record<string, string> = {
   'día': 'día',
   'días': 'días',
   'Reto del día de Study World Map ({mode}): {grade} sobre 10. Racha: {streak}.': 'Reto do día de Study World Map ({mode}): {grade} sobre 10. Xeira: {streak}.',
+  'Repetido: solo cuenta la primera vez que lo terminas.': 'Repetido: só conta a primeira vez que o rematas.',
   'Resultado compartido': 'Resultado compartido',
   'Compartir resultado': 'Compartir o resultado',
   // ── España por provincias ──

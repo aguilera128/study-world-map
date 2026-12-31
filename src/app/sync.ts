@@ -36,6 +36,8 @@ function readCode(): string | null {
 }
 
 function saveCode(code: string | null) {
+  // Un borrado pendiente era del código anterior: con otro, sustituiría lo que no toca.
+  if (code !== useSync.getState().code) replaceRemote = false;
   try {
     if (code) localStorage.setItem(STORAGE_KEY, code);
     else localStorage.removeItem(STORAGE_KEY);
@@ -102,22 +104,29 @@ export async function syncNow(): Promise<void> {
   }
   running = true;
   useSync.setState({ status: 'syncing' });
+  let replacing = false;
   try {
     if (!replaceRemote) {
       const remote = await request('GET', undefined, code);
+      // Mientras llegaba, el código se ha cambiado o se ha dejado: esto ya no es de este progreso.
+      if (useSync.getState().code !== code) return;
       if (remote.status === 404) {
         // El código ya no existe (caducó tras un año sin uso): se deja de sincronizar.
         saveCode(null);
         return;
       }
       if (remote.status !== 200) throw new Error('lectura');
-      absorb(remote.body.data);
+      // Si mientras tanto se ha borrado el progreso, mezclarlo lo devolvería.
+      if (!replaceRemote) absorb(remote.body.data);
     }
+    // Se apaga antes de subir: un borrado hecho durante la subida la vuelve a encender.
+    replacing = replaceRemote;
+    replaceRemote = false;
     const saved = await request('PUT', { code, data: local() });
     if (saved.status !== 200) throw new Error('escritura');
-    replaceRemote = false;
     useSync.setState({ status: 'ok', at: Date.now() });
   } catch {
+    if (replacing && useSync.getState().code === code) replaceRemote = true;
     useSync.setState({ status: 'offline' });
   } finally {
     running = false;
@@ -207,15 +216,31 @@ export function initSync() {
   // Cada cambio del progreso se sube unos segundos después (así una partida no hace una petición por respuesta).
   let size = Object.keys(useProgress.getState().progress).length;
   useProgress.subscribe((state, previous) => {
+    // El tamaño se sigue también sin código: si no, al poner uno parecería que se ha borrado algo.
+    const now = Object.keys(state.progress).length;
+    const shrunk = now < size;
+    size = now;
     if (!useSync.getState().code) return;
     if (state.progress === previous.progress && state.bests === previous.bests && state.daily === previous.daily) return;
-    const now = Object.keys(state.progress).length;
-    if (now < size) replaceRemote = true;
-    size = now;
-    if (absorbing) return;
+    if (shrunk) replaceRemote = true;
+    // Lo que se está releyendo viene de otra pestaña (followOtherTabs), que ya lo sube. Un borrado no
+    // espera: si no, esta pestaña devolvería al servidor lo borrado.
+    const fromOtherTab = useProgress.persist?.hasHydrated() === false;
+    if (absorbing || (fromOtherTab && !replaceRemote)) return;
     clearTimeout(timer);
     timer = setTimeout(() => void syncNow(), PUSH_DELAY);
   });
+  // Si en otra pestaña se deja el código o se pone otro, esta también: si no, subiría al código anterior
+  // el progreso borrado o el de otra persona.
+  const followCode = () => {
+    const code = readCode();
+    if (code === useSync.getState().code) return;
+    clearTimeout(timer);
+    replaceRemote = false;
+    useSync.setState({ code, status: 'off', at: null });
+  };
+  window.addEventListener('storage', (e) => e.key === STORAGE_KEY && followCode());
+  window.addEventListener('pageshow', (e) => e.persisted && followCode());
   // Al dejar la pestaña, lo pendiente se sube ya; al volver, se baja lo que haya cambiado en otro sitio.
   document.addEventListener('visibilitychange', () => {
     if (!useSync.getState().code) return;

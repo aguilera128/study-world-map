@@ -264,6 +264,20 @@ describe('partida', () => {
     expect(s.wrong).toEqual([]);
   });
 
+  it('acertar un repaso no alarga la racha de aciertos a la primera', () => {
+    let s = start(locate);
+    let streak = 0;
+    while (s.status !== 'finished') {
+      const { review } = s.queue[0];
+      s = review ? answerRight(s) : submit(atlas, s, { kind: 'giveUp' }, NOW).session;
+      streak = Math.max(streak, s.streak);
+      s = advance(s, NOW);
+    }
+    expect(s.results.some((r) => r.review && r.outcome === 'first')).toBe(true);
+    expect(streak).toBe(0);
+    expect(s.bestStreak).toBe(0);
+  });
+
   it('en el mapa da tres intentos y luego la solución', () => {
     let s = start(locate);
     const target = s.queue[0].country;

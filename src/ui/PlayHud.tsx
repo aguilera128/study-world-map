@@ -1,6 +1,6 @@
 import { levelLabel, levelOf } from '../game/population';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { formatCoords, formatTime } from '../app/format';
 import { useApp, useMapDef } from '../app/store';
 import type { Atlas } from '../atlas/atlas';
@@ -16,6 +16,9 @@ import { Icon } from './Icon';
 import { Flag } from './primitives';
 import { t, LOCALE } from '../i18n';
 import { tx } from '../i18n/tx';
+
+/** Dos pulsaciones más seguidas que esto son un doble clic, no dos decisiones. */
+const DOUBLE_CLICK_MS = 400;
 
 const STAMP: Record<Outcome, { text: string; className: string }> = {
   first: { text: t('¡Bien!'), className: 'text-ok' },
@@ -263,17 +266,28 @@ export function PlayHud() {
   const resolved = session.status === 'resolved';
   const failed = resolved && session.outcome === 'failed';
 
+  // «Siguiente» y «No lo sé» ocupan el mismo sitio: sin esta espera, un doble clic en uno pulsa también
+  // el otro y falla la pregunta que viene o se salta la solución.
+  const askedAt = session.questionAt;
+  const shownAt = resolved ? askedAt + (session.results.at(-1)?.ms ?? 0) : askedAt;
+  // (en valor absoluto: si el reloj del sistema se atrasa, los botones no se quedan sin responder)
+  const settled = useCallback(() => Math.abs(Date.now() - shownAt) > DOUBLE_CLICK_MS, [shownAt]);
+
   // Teclado: números para las opciones, Intro para continuar, Escape para salir.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Escape') {
         setQuitting((q) => !q);
         return;
       }
+      if (quitting) return;
       if (e.target instanceof HTMLInputElement && e.key !== 'Enter') return;
       if (resolved && (e.key === 'Enter' || e.key === ' ')) {
+        // Con el foco en un botón (también «Siguiente»), la tecla es suya.
+        if (e.target instanceof Element && e.target.closest('button, a, select')) return;
         e.preventDefault();
-        next();
+        if (settled()) next();
         return;
       }
       if (!resolved && input === 'choice' && question && /^[1-9]$/.test(e.key)) {
@@ -283,7 +297,7 @@ export function PlayHud() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [resolved, input, question, answer, next]);
+  }, [resolved, input, question, answer, next, quitting, settled]);
 
   if (!question) return null;
   const country = atlas.countries[question.country];
@@ -410,7 +424,16 @@ export function PlayHud() {
         {/* Altura fija: lo que aparece y desaparece aquí no debe mover el encuadre del mapa. */}
         <div className="flex min-h-12 items-center justify-center gap-3">
           {failed ? (
-            <button type="button" onClick={next} autoFocus className="btn btn-primary min-h-12 px-6">
+            <button
+              type="button"
+              onClick={() => {
+                if (!settled()) return;
+                setQuitting(false);
+                next();
+              }}
+              autoFocus
+              className="btn btn-primary min-h-12 px-6"
+            >
               {t('Siguiente')}
               <Icon name="arrow" size={18} />
             </button>
@@ -424,7 +447,7 @@ export function PlayHud() {
               )}
               <button
                 type="button"
-                onClick={() => answer({ kind: 'giveUp' })}
+                onClick={() => settled() && answer({ kind: 'giveUp' })}
                 className="float flex min-h-10 items-center gap-1.5 px-3.5 text-sm font-semibold text-ink-soft hover:text-ink"
               >
                 <Icon name="help" size={16} />

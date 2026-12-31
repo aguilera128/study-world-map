@@ -484,6 +484,7 @@ const de: Record<string, string> = {
   'día': 'Tag',
   'días': 'Tage',
   'Reto del día de Study World Map ({mode}): {grade} sobre 10. Racha: {streak}.': 'Tagesaufgabe bei Study World Map ({mode}): {grade} von 10. Serie: {streak}.',
+  'Repetido: solo cuenta la primera vez que lo terminas.': 'Wiederholt: Nur das erste Mal, dass du sie beendest, zählt.',
   'Resultado compartido': 'Ergebnis geteilt',
   'Compartir resultado': 'Ergebnis teilen',
   // ── España por provincias ──

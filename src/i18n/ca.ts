@@ -485,6 +485,7 @@ const ca: Record<string, string> = {
   'día': 'dia',
   'días': 'dies',
   'Reto del día de Study World Map ({mode}): {grade} sobre 10. Racha: {streak}.': 'Repte del dia de Study World Map ({mode}): {grade} sobre 10. Ratxa: {streak}.',
+  'Repetido: solo cuenta la primera vez que lo terminas.': 'Repetit: només compta la primera vegada que l’acabes.',
   'Resultado compartido': 'Resultat compartit',
   'Compartir resultado': 'Compartir el resultat',
   // ── España por provincias ──

@@ -20,7 +20,7 @@ import {
 } from '../game/config';
 import { record, sanitizeProgress, type Outcome, type Progress, mergeProgress } from '../game/progress';
 import { advance, answersOf, createSession, currentQuestion, score, submit, type Answer, type Session } from '../game/session';
-import { dailyConfig, dailyKey, dailyRng, recordDaily, type DailyRecord } from '../game/daily';
+import { dailyConfig, dailyKey, dailyRng, mergeDaily, recordDaily, type DailyRecord } from '../game/daily';
 import { COUNTRY_IDS, COUNTRY_MAPS, type CountryMapId } from '../game/countryMaps';
 import { isCountryMap, isMapId, MAPS, type MapDef } from '../game/maps';
 import { getEngine } from './engineRef';
@@ -280,12 +280,7 @@ export const useProgress = create<ProgressState>()(
             const mine = bests[key];
             if (!mine || b.grade > mine.grade + 1e-9 || (Math.abs(b.grade - mine.grade) < 1e-9 && b.ms < mine.ms)) bests[key] = b;
           }
-          // Reto del día: el día más reciente; si es el mismo, la racha más larga.
-          const daily =
-            !s.daily || (theirs.daily && (theirs.daily.date > s.daily.date || (theirs.daily.date === s.daily.date && theirs.daily.streak > s.daily.streak)))
-              ? (theirs.daily ?? s.daily)
-              : s.daily;
-          return { progress: mergeProgress(s.progress, theirs.progress), bests, daily };
+          return { progress: mergeProgress(s.progress, theirs.progress), bests, daily: mergeDaily(s.daily, theirs.daily) };
         }),
       reset: (atlas) =>
         set((s) => {
@@ -320,6 +315,42 @@ export const useProgress = create<ProgressState>()(
   ),
 );
 
+/**
+ * Con la web abierta en varias pestañas, cada una escribe su copia entera: sin esto, la que se abrió
+ * antes borraba lo ganado en las demás. Se llama una vez, al arrancar.
+ */
+export function followOtherTabs() {
+  // Sin almacenamiento (bloqueado en el navegador) no hay nada que seguir, y zustand no crea «persist».
+  if (!useSettings.persist) return;
+  const { merge } = useSettings.persist.getOptions();
+  // De los ajustes de otra pestaña solo se toman las listas: el mapa, el reto y el tema son de cada una.
+  useSettings.persist.setOptions({
+    merge: (saved, current) => {
+      const { lists } = merge!(saved, current);
+      if (JSON.stringify(lists) === JSON.stringify(current.lists)) return current;
+      return { ...current, lists, config: sanitizeConfig(current.config, lists) };
+    },
+  });
+  const reread = (key: string | null, raw: string | null) => {
+    const store = key === 'mapamundi:progreso' ? useProgress : key === 'mapamundi:ajustes' ? useSettings : null;
+    if (!store || !raw) return;
+    try {
+      // Dos pestañas con versiones distintas de la web se convertirían los datos la una a la otra sin fin.
+      if (JSON.parse(raw).version !== store.persist.getOptions().version) return;
+    } catch {
+      return;
+    }
+    void store.persist.rehydrate();
+  };
+  // Solo avisa a las otras pestañas, no a la que escribe.
+  window.addEventListener('storage', (e) => reread(e.key, e.newValue));
+  // Al volver con «Atrás» la página puede reaparecer tal como quedó, sin haber recibido los avisos.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    for (const key of ['mapamundi:progreso', 'mapamundi:ajustes']) reread(key, localStorage.getItem(key));
+  });
+}
+
 export const bestFor = (bests: Record<string, Best>, config: GameConfig): Best | undefined => bests[bestKey(config)];
 
 // ───────────────────────── Aplicación ─────────────────────────
@@ -352,6 +383,8 @@ const NO_PADDING: Padding = { left: 0, right: 0, top: 0, bottom: 0 };
 
 interface AppState {
   atlas: Atlas | null;
+  /** El mapa que se está descargando para abrirlo, o null. Cada petición es un objeto: así se distinguen dos del mismo mapa. */
+  pendingMap: { map: MapId } | null;
   /**
    * El país que ofrece el selector de mapas: el último cuyo mapa se abrió o, si no se ha abierto
    * ninguno, el del visitante. null si no se sabe o su país no tiene mapa: se ofrece «País» a secas.
@@ -360,7 +393,7 @@ interface AppState {
   error: string | null;
   screen: Screen;
   session: Session | null;
-  /** Partida de repaso de fallos: no cuenta para récords. */
+  /** Repaso de fallos o reto del día repetido: no cuenta para récords ni para el ranking. */
   reviewOnly: boolean;
   newBest: boolean;
   /** Fecha del reto del día en curso (null en una partida normal). */
@@ -380,8 +413,9 @@ interface AppState {
   locating: LocatingState;
 
   load(): Promise<void>;
-  /** Cambia de mapa (el mundo o un país por provincias): carga su atlas y vuelve a la portada. */
-  setMap(map: MapId): Promise<void>;
+  /** Cambia de mapa (el mundo o un país por provincias): carga su atlas y vuelve a la
+   *  portada. Devuelve false si no ha llegado a abrirse (se pidió otro, se cambió de pantalla o falló). */
+  setMap(map: MapId): Promise<boolean>;
   go(screen: Screen): void;
   start(only?: number[]): void;
   /** Empieza el reto del día: las mismas preguntas para todos, sin tocar la partida elegida. */
@@ -493,10 +527,12 @@ export const useApp = create<AppState>()((set, get) => {
   const finish = (session: Session) => {
     const { atlas, reviewOnly, daily } = get();
     const result = score(session);
+    // El de hoy puede haber llegado ya hecho de otro dispositivo o pestaña a mitad de partida.
+    const repeated = !!daily && useProgress.getState().daily?.date === daily;
     // El reto del día lleva su propia cuenta (nota y racha) y no compite con las marcas normales.
     if (daily) useProgress.getState().recordDailyGame(daily, result.grade);
     const newBest = !reviewOnly && !daily && useProgress.getState().recordGame(session.config, result.grade, result.ms);
-    set({ session, screen: 'results', newBest, labels: [] });
+    set({ session, screen: 'results', reviewOnly: reviewOnly || repeated, newBest, labels: [] });
     const engine = getEngine();
     if (atlas && engine) {
       const scope = resolveScope(atlas, session.config.scope, useSettings.getState().lists);
@@ -507,6 +543,7 @@ export const useApp = create<AppState>()((set, get) => {
 
   return {
     atlas: null,
+    pendingMap: null,
     country: COUNTRY_IDS.find((id) => useSettings.getState().configs[id]) ?? null,
     error: null,
     screen: 'home',
@@ -541,18 +578,27 @@ export const useApp = create<AppState>()((set, get) => {
     },
 
     setMap: async (map) => {
-      if (get().atlas?.map === map) return;
+      if (get().atlas?.map === map) {
+        set({ pendingMap: null });
+        return true;
+      }
+      const request = { map };
+      set({ pendingMap: request });
       try {
         const atlas = await loadAtlas(lang, map);
+        if (get().pendingMap !== request) return false;
         void warmMesh(atlas);
         clearTimers();
         // El reto y la zona del otro mapa no valen en este: la configuración se ajusta al cambiar.
         useSettings.getState().setConfig({ map });
         // La ubicación guardaba un índice del otro atlas: se vuelve a deducir (o se queda sin ella).
-        set({ atlas, error: null, screen: 'home', session: null, labels: [], selected: -1, draft: null, location: approximateLocation(atlas), country: offeredCountry(atlas, get().country) });
+        set({ atlas, pendingMap: null, error: null, screen: 'home', session: null, labels: [], selected: -1, draft: null, location: approximateLocation(atlas), country: offeredCountry(atlas, get().country) });
+        return true;
       } catch (e) {
+        if (get().pendingMap !== request) return false;
         // Sin el atlas nuevo (p. ej. sin conexión) no hay mapa que enseñar: «Reintentar» recarga el anterior.
-        set({ atlas: null, error: e instanceof Error ? e.message : t('No se pudo cargar el mapa.') });
+        set({ atlas: null, pendingMap: null, error: e instanceof Error ? e.message : t('No se pudo cargar el mapa.') });
+        return false;
       }
     },
 
@@ -560,6 +606,8 @@ export const useApp = create<AppState>()((set, get) => {
       clearTimers();
       set({
         screen,
+        // Quien se va a otra pantalla deja de esperar el mapa: al llegar lo sacaría de ella.
+        pendingMap: null,
         labels: [],
         session: screen === 'play' || screen === 'results' ? get().session : null,
         selected: screen === 'explore' ? get().selected : -1,
@@ -588,7 +636,7 @@ export const useApp = create<AppState>()((set, get) => {
       const session = createSession(atlas, config, scope, useProgress.getState().progress, Date.now(), { only });
       // Sin preguntas la partida nacería terminada y la pantalla de juego se quedaría vacía y sin salida.
       if (!session.total) return;
-      set({ session, screen: 'play', reviewOnly: !!only, newBest: false, daily: null, labels: [], selected: -1 });
+      set({ session, pendingMap: null, screen: 'play', reviewOnly: !!only, newBest: false, daily: null, labels: [], selected: -1 });
       frameQuestion(session, true);
     },
 
@@ -601,7 +649,9 @@ export const useApp = create<AppState>()((set, get) => {
       const scope = resolveScope(atlas, config.scope, []);
       // Sin el progreso del jugador: así el sorteo solo depende de la fecha y es igual para todos.
       const session = createSession(atlas, config, scope, {}, Date.now(), { rng: dailyRng(key) });
-      set({ session, screen: 'play', reviewOnly: false, newBest: false, daily: key, labels: [], selected: -1 });
+      // Repetirlo ya sabiendo las respuestas es un repaso: ni cambia la nota ni va al ranking.
+      const reviewOnly = useProgress.getState().daily?.date === key;
+      set({ session, pendingMap: null, screen: 'play', reviewOnly, newBest: false, daily: key, labels: [], selected: -1 });
       frameQuestion(session, true);
     },
 

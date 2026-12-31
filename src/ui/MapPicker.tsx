@@ -15,8 +15,10 @@ const COUNTRIES = [...COUNTRY_IDS].sort((a, b) => MAPS[a].title.localeCompare(MA
  * secas, que abre el primero) y, con él abierto, un desplegable para cambiar.
  */
 export function MapPicker({ className = '', onChange }: { className?: string; onChange: (map: MapId) => void }) {
-  const map = useApp((s) => s.atlas!.map);
-  const country = useApp((s) => s.country);
+  // Mientras se descarga otro mapa, el selector ya enseña el pedido.
+  const map = useApp((s) => s.pendingMap?.map ?? s.atlas!.map);
+  const offered = useApp((s) => s.country);
+  const country = isCountryMap(map) ? map : offered;
   const option = (id: MapId, title = MAPS[id].title) => ({
     value: id,
     label: (
