@@ -28,6 +28,7 @@ import {
   Texture,
   RedFormat,
   RepeatWrapping,
+  Sphere,
   NoColorSpace,
   type Object3D,
 } from 'three';
@@ -256,6 +257,16 @@ interface ResolvedStyle {
  * Motor del mapa: dibuja el atlas con three.js, mueve la cámara y traduce el puntero a países.
  * No sabe nada del juego: la aplicación le dice con qué estilo pintar cada país y escucha sus eventos.
  */
+/**
+ * Que three no descarte el objeto por quedar fuera de plano: las posiciones reales las calcula el
+ * sombreador. La esfera vacía le ahorra medir la de todos los vértices, que solo usaría para ordenar,
+ * y el orden lo marca `renderOrder`. Tienen que llevarla todos: si no, los del mismo orden bailarían.
+ */
+function unculled(object: Object3D & { geometry: BufferGeometry }) {
+  object.frustumCulled = false;
+  object.geometry.boundingSphere ??= new Sphere();
+}
+
 export class MapEngine {
   readonly rig = new CameraRig();
   private readonly renderer: WebGLRenderer;
@@ -431,6 +442,7 @@ export class MapEngine {
   private pinch: { distance: number; x: number; y: number } | null = null;
   private readonly samples: { t: number; dx: number; dy: number }[] = [];
   private lastPointer: { x: number; y: number } | null = null;
+  private hoveredAt = 0;
 
   private raf = 0;
   private lastFrame = 0;
@@ -701,8 +713,7 @@ export class MapEngine {
   }
 
   private add(object: Object3D & { geometry: BufferGeometry }, renderOrder: number, ownsGeometry = true) {
-    // Las posiciones reales las calcula el sombreador: three no puede saber qué queda fuera de plano.
-    object.frustumCulled = false;
+    unculled(object);
     object.renderOrder = renderOrder;
     if (ownsGeometry) this.disposables.push(object.geometry);
     this.scene.add(object);
@@ -1009,7 +1020,7 @@ export class MapEngine {
     geometry.setAttribute('aEnd', new InstancedBufferAttribute(new Float32Array(end), 2));
     geometry.instanceCount = end.length / 2;
     const mesh = new Mesh(geometry, material);
-    mesh.frustumCulled = false;
+    unculled(mesh);
     mesh.renderOrder = 5;
     this.scene.add(mesh);
     return mesh;
@@ -1264,7 +1275,7 @@ export class MapEngine {
       geometry.setAttribute('aKind', new BufferAttribute(set.kinds, 1));
       this.satMaterial ??= this.material(SAT_VERT, SAT_FRAG, 0, { uDpr: this.own.stars.uDpr }, { transparent: true, depthWrite: false });
       const points = new Points(geometry, this.satMaterial);
-      points.frustumCulled = false;
+      unculled(points);
       points.renderOrder = 6;
       this.scene.add(points);
       this.sats = { set, points, positions, cursor: 0 };
@@ -1293,7 +1304,7 @@ export class MapEngine {
         this.disposables.push(this.orbitMaterial);
       }
       const lines = new LineSegments(geometry, this.orbitMaterial);
-      lines.frustumCulled = false;
+      unculled(lines);
       lines.renderOrder = 6;
       this.scene.add(lines);
       this.orbits = lines;
@@ -1357,7 +1368,7 @@ export class MapEngine {
         geometry.setAttribute('position', new BufferAttribute(path, 3));
         const [r, g, b] = sats.set.colors.subarray(index * 3, index * 3 + 3);
         line = new Line(geometry, new LineBasicMaterial({ color: new Color(r, g, b), transparent: true, opacity: 0.75, depthWrite: false }));
-        line.frustumCulled = false;
+        unculled(line);
         line.renderOrder = 6;
         this.scene.add(line);
       }
@@ -2147,7 +2158,8 @@ export class MapEngine {
       this.idleUntil = performance.now() + IDLE_AFTER_TOUCH;
       this.rig.zoomBy(e.key === '-' ? 1 / 0.75 : 0.75, c.x, c.y);
     } else if (e.key === 'Enter' || e.key === ' ') {
-      const hit = this.pick(c.x, c.y, true);
+      // La tecla mantenida no elige: vendría de «Siguiente», con el mapa aún en la pregunta anterior.
+      const hit = e.repeat ? null : this.pick(c.x, c.y, true);
       if (hit) this.emit('click', hit);
       if (e.key === ' ') e.preventDefault();
       return;
@@ -2273,7 +2285,14 @@ export class MapEngine {
     }
 
     if (this.autoRotate && this.mode === 'globe' && this.settled && !this.drag) {
-      if (now > this.idleUntil) rig.lon = wrapLon(rig.lon + 0.022 * dt);
+      if (now > this.idleUntil) {
+        rig.lon = wrapLon(rig.lon + 0.022 * dt);
+        // El globo pasa por debajo de un ratón quieto: se vuelve a mirar qué país señala.
+        if (this.lastPointer && now - this.hoveredAt > 250) {
+          this.hoveredAt = now;
+          this.hoverAt(this.lastPointer.x, this.lastPointer.y);
+        }
+      }
       return true;
     }
     return busy;

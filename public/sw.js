@@ -13,6 +13,8 @@ const PRECACHE = ['/', '/data/atlas.json'];
 // ya deja todo listo para abrir la aplicación sin conexión.
 const ASSET_REF = /(?:\/assets\/|\.\/)([\w.-]+\.(?:js|css|woff2))/g;
 
+const OTHER_LANGS = /^(?:en|fr|de|it|pt|ca|gl|eu|zh)-/;
+
 async function discoverAssets() {
   const seen = new Set();
   let queue = ['/'];
@@ -22,7 +24,8 @@ async function discoverAssets() {
     for (const text of texts) {
       for (const [, file] of text.matchAll(ASSET_REF)) {
         const url = `/assets/${file}`;
-        if (seen.has(url)) continue;
+        // Los diccionarios de los otros idiomas no hacen falta: el que se use se guarda al pedirlo.
+        if (seen.has(url) || OTHER_LANGS.test(file)) continue;
         seen.add(url);
         if (!file.endsWith('.woff2')) queue.push(url);
       }

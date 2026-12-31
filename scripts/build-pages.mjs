@@ -84,6 +84,7 @@ const CSS = `
     main { max-width:58rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
     main.prose { max-width:44rem; }
     h1,h2,h3 { font-family:Besley,Georgia,"Times New Roman",serif; line-height:1.15; }
+    h1,h2 { hyphens:auto; overflow-wrap:break-word; }
     h1 { font-size:clamp(2rem,5vw,3rem); margin:1.5rem 0 .75rem; }
     h2 { font-size:1.6rem; margin:2.5rem 0 .75rem; }
     h3 { font-size:1.2rem; margin:1.75rem 0 .5rem; }

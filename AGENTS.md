@@ -153,6 +153,10 @@ docs/                  planes y propuestas con fecha
   el hilo principal bloquea la página hasta un segundo en un móvil.
 - Las pantallas no tienen dirección: el botón Atrás lo lleva `src/app/back.ts`. Lo que se abra encima de una
   pantalla y Atrás deba cerrar pone su cierre en `closeSheet` (`store.ts`), como hace `Sheet`.
+- Las animaciones de Motion van con `m.*` (`motion/react-m`) dentro de `LazyMotion`: con `motion.*` se
+  descargaría la librería entera, y en modo `strict` da error.
+- El uso sin conexión no se puede probar con `vite preview`: manda `Vary: Origin` y las copias del service
+  worker no coinciden. Hace falta un servidor sin esa cabecera, como Vercel.
 - En desarrollo, tras editar un módulo puede salir en consola
   «Cannot read properties of null (reading 'countries')»: es de la recarga en caliente, no un fallo.
 

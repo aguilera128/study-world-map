@@ -61,10 +61,16 @@ Sobre el commit `d4dbd44` (`main`, árbol limpio). La auditoría no cambió cód
 
 **Botón Atrás, también el 31-dic-2026: B9.** Atrás vuelve a la portada desde cualquier pantalla; jugando pregunta «¿Salir de la partida?» y, otra vez, sale; con una hoja o «El planeta» abiertos, solo los cierra; desde la portada sale de la web. Lo lleva `src/app/back.ts` con entradas numeradas en el historial, que se añaden siempre con un clic del usuario: Chrome se salta las que una página añade por su cuenta. Incrustada en otra página no toca el historial. **Sin comprobar:** el gesto de volver en un móvil real y Safari.
 
-La primera revisión encontró dos fallos leves más, sin arreglar:
+**Euskera y gallego, también el 31-dic-2026: B29.** Las monedas, los idiomas y las fechas salen siempre de `src/i18n/intl/`, y los números llevan el formato de cada uno aunque el navegador no traiga el idioma. **Queda:** según los filtros de Chromium, Chrome para Android trae recortados los nombres de monedas e idiomas también en los demás idiomas; no se ha visto en un móvil real. Los datos son de Unicode CLDR, con su crédito en el aviso legal. **Queda, y ya pasaba:** los datos solo dan el bávaro como idioma de Austria, que ningún navegador sabe nombrar, y su ficha sale sin idiomas.
 
-- **B61.** Escribiendo, si la última pregunta no sale a la primera, su repaso empieza sin el foco en el campo. En `TypeAnswer` (`src/ui/PlayHud.tsx`), cambiar las dependencias del efecto a `[country.id, resolved]`.
-- **B62.** Jugando en el mapa con teclado, tras pulsar «Siguiente» el foco se pierde y las flechas dejan de mover el mapa. Hay que devolverlo al lienzo.
+**Leves de minutos, también el 31-dic-2026:** B10, B12, B13, B19, B20, B23, B25, B33, B35 a B41, B45, B47, B48, B58, B59 y los dos que encontró la primera revisión:
+
+- **B61.** Escribiendo, el repaso de la última pregunta empezaba sin el foco en el campo.
+- **B62.** Jugando en el mapa con teclado, tras «Siguiente» el foco se perdía.
+
+Con B47 se arreglan también **B46** y **A59**: en la primera visita, el service worker guarda lo que se descargó antes de que estuviera en marcha. Comprobado con las cabeceras de producción: sin conexión arranca en español, inglés y euskera tras una sola visita, y no se descarga nada dos veces.
+
+**Quedan cuatro leves, de horas:** B21 (corrientes y nubes con la tinta), B51 (en el móvil no se ve que hay que elegir zona), B57 (aspecto de las páginas estáticas) y B60 (hueco mientras carga el globo). De B22 queda el relieve, que se baja con la tinta sin verse.
 
 ## Por dónde empezar
 
@@ -73,7 +79,7 @@ La primera revisión encontró dos fallos leves más, sin arreglar:
 3. **Móvil y accesibilidad:** B27 y después B26, B30, B31, B32, B34 y B50. Hecho.
 4. **Rendimiento:** B42, B43 y B44, sin reducir la imagen del cielo. Hecho. B43 (de 139 a 59 MB de memoria gráfica al arrancar) y B42 (unas 5 veces menos trabajo en Explorar con el mapa quieto; menos en la portada, donde el globo gira).
 5. **Legibilidad:** B24, B49 y B56. Hecho.
-6. **De horas:** B1 (respuestas escritas en geografía física; hecho), B9 (botón Atrás; hecho) y B29 (euskera y gallego).
+6. **De horas:** B1 (respuestas escritas en geografía física; hecho), B9 (botón Atrás; hecho) y B29 (euskera y gallego; hecho).
 
 En cada hallazgo, «minutos» u «horas» es una estimación del trabajo.
 

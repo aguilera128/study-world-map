@@ -118,8 +118,10 @@ export function HomePanel() {
   const answers = useMemo(() => answersOf(atlas, modeDef(config.mode, atlas.map), scope.countries), [atlas, config.mode, scope]);
   const answer = answers.includes(config.answer) ? config.answer : (answers[0] ?? config.answer);
   const total = useMemo(() => askableOf(atlas, { mode: config.mode, answer }, scope.countries).length, [atlas, config.mode, answer, scope]);
-  // El ranking de lo que está elegido; no se pide hasta que se abre.
-  const ranking = rankingOf(config, { daily: null, review: false, lists });
+  // El ranking y la mejor nota, de lo que se va a jugar: con la forma de responder que hay en esta zona.
+  const playable = { ...config, answer };
+  // (el ranking no se pide hasta que se abre)
+  const ranking = rankingOf(playable, { daily: null, review: false, lists });
   const [rankingOpen, setRankingOpen] = useState(false);
   // Los retos del mapa del mundo, que son muchos, se agrupan por lo que preguntan.
   const groups = useMemo(() => {
@@ -134,7 +136,7 @@ export function HomePanel() {
   }, [progress, scope, atlas]);
   const played = Object.keys(progress).length > 0;
   const questions = config.length === 'all' ? total : Math.min(config.length, total);
-  const best = bestFor(bests, config);
+  const best = bestFor(bests, playable);
 
   return (
     <Panel label={t('Elegir partida')}>
@@ -234,7 +236,7 @@ export function HomePanel() {
         className="sticky bottom-0 z-10 -mx-5 mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-rule bg-surface px-5 py-3 wide:static wide:mx-0 wide:mt-6 wide:border-0 wide:bg-transparent wide:p-0"
         style={order(6)}
       >
-        <button type="button" onClick={() => start()} disabled={!total || loading} className="btn btn-accent min-h-12 shrink-0 px-3.5 text-base wide:min-h-13 wide:px-7 wide:text-lg">
+        <button type="button" onClick={() => start()} disabled={!total || loading} className="btn btn-accent min-h-12! shrink-0 px-3.5 text-base wide:min-h-13! wide:px-7 wide:text-lg">
           {t('Empezar')}
           <Icon name="arrow" size={20} />
         </button>

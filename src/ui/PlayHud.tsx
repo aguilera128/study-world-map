@@ -1,5 +1,6 @@
 import { levelLabel, levelOf } from '../game/population';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { formatCoords, formatTime } from '../app/format';
 import { useApp, useMapDef } from '../app/store';
@@ -89,7 +90,7 @@ function Prompt({ config, country, resolved }: { config: GameConfig; country: Co
     <div className="mt-2.5">
       <p className="text-sm font-semibold text-ink-soft">{label}</p>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.p
+        <m.p
           key={country.id + (resolved ? '!' : '')}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -98,7 +99,7 @@ function Prompt({ config, country, resolved }: { config: GameConfig; country: Co
           className="display mt-0.5 text-[1.75rem] wide:text-[2.25rem]"
         >
           {main}
-        </motion.p>
+        </m.p>
       </AnimatePresence>
     </div>
   );
@@ -180,7 +181,7 @@ function Options({ session, question, country }: { session: Session; question: Q
             >
               {right ? <Icon name="check" size={14} /> : wrong ? <Icon name="close" size={14} /> : i + 1}
             </span>
-            {option.label}
+            <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{option.label}</span>
           </button>
         );
       })}
@@ -200,7 +201,8 @@ function TypeAnswer({ session, country }: { session: Session; country: Country }
   useEffect(() => {
     setText('');
     inputRef.current?.focus({ preventScroll: true });
-  }, [country.id, session.results.length]);
+    // (y al dejar de estar resuelta: el repaso de la última pregunta es del mismo país)
+  }, [country.id, resolved]);
 
   // Un intento fallido sacude el campo y lo vacía para volver a probar.
   const wrongCount = session.wrong.length;
@@ -309,7 +311,7 @@ export function PlayHud() {
 
   return (
     <>
-      <motion.div
+      <m.div
         ref={topRef}
         initial={{ opacity: 0, y: -24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -320,7 +322,7 @@ export function PlayHud() {
         <div className="cartouche overflow-hidden px-5 pb-4 pt-3.5">
           <div className="flex min-h-7 items-center justify-between gap-3">
             {quitting ? (
-              <div className="flex w-full items-center justify-between gap-3">
+              <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                 <span className="text-sm font-semibold">{t('¿Salir de la partida?')}</span>
                 <span className="flex gap-2">
                   <button type="button" onClick={() => go('home')} className="btn min-h-8 px-3 text-sm">
@@ -334,7 +336,7 @@ export function PlayHud() {
             ) : (
               <>
                 <span className="label flex min-w-0 items-center gap-1.5">
-                  <Icon name={MODE_ICONS[mode.id]} size={14} />
+                  <Icon name={MODE_ICONS[mode.id]} size={14} className="shrink-0" />
                   <span className="truncate">
                     {mode.title} · {session.scopeLabel}
                   </span>
@@ -374,7 +376,7 @@ export function PlayHud() {
                       }`}
                     />
                   ))}
-                  <span className="ml-1">{session.wrong.length ? t('Casi… prueba otra vez') : t('intentos')}</span>
+                  <span className="ml-1">{session.wrong.length ? t('Casi… prueba otra vez') : input === 'map' ? text.tap : t('intentos')}</span>
                 </span>
               )}
             </span>
@@ -403,15 +405,15 @@ export function PlayHud() {
         {stamp && (
           <div
             key={session.results.length}
-            className={`stamp stamp-in absolute right-4 top-[3.1rem] bg-surface text-lg ${stamp.className}`}
+            className={`stamp stamp-in absolute right-4 top-[3.1rem] bg-surface text-lg max-wide:[@media(min-height:30rem)]:-bottom-9 max-wide:[@media(min-height:30rem)]:top-auto ${stamp.className}`}
             style={{ '--tilt': session.outcome === 'first' ? '7deg' : '-6deg' } as CSSProperties}
           >
             {stamp.text}
           </div>
         )}
-      </motion.div>
+      </m.div>
 
-      <motion.div
+      <m.div
         ref={dockRef}
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -424,13 +426,17 @@ export function PlayHud() {
 
         {/* Altura fija: lo que aparece y desaparece aquí no debe mover el encuadre del mapa. */}
         <div className="flex min-h-12 items-center justify-center gap-3">
+          {/* (con `key`, dos botones distintos: si no, React aprovecha el mismo y el foco no pasa a «Siguiente») */}
           {failed ? (
             <button
+              key="next"
               type="button"
               onClick={() => {
                 if (!settled()) return;
                 setQuitting(false);
                 next();
+                // Este botón desaparece: con teclado, el foco vuelve al mapa, que es donde se responde.
+                if (input === 'map') document.querySelector<HTMLElement>('.map-canvas')?.focus({ preventScroll: true });
               }}
               autoFocus
               className="btn btn-primary min-h-12 px-6"
@@ -439,25 +445,18 @@ export function PlayHud() {
               <Icon name="arrow" size={18} />
             </button>
           ) : resolved ? null : (
-            <>
-              {input === 'map' && (
-                <span className="float flex min-h-10 items-center gap-2 px-3.5 text-sm font-semibold">
-                  <Icon name="pin" size={16} />
-                  {text.tap}
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => settled() && answer({ kind: 'giveUp' })}
-                className="float flex min-h-10 items-center gap-1.5 px-3.5 text-sm font-semibold text-ink-soft hover:text-ink"
-              >
-                <Icon name="help" size={16} />
-                {t('No lo sé')}
-              </button>
-            </>
+            <button
+              key="giveUp"
+              type="button"
+              onClick={() => settled() && answer({ kind: 'giveUp' })}
+              className="float flex min-h-10 items-center gap-1.5 px-3.5 text-sm font-semibold text-ink-soft hover:text-ink"
+            >
+              <Icon name="help" size={16} />
+              {t('No lo sé')}
+            </button>
           )}
         </div>
-      </motion.div>
+      </m.div>
     </>
   );
 }

@@ -24,6 +24,21 @@ initSync();
 // Funcionamiento sin conexión (public/sw.js). En desarrollo no: serviría copias viejas de Vite.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   const register = () => void navigator.serviceWorker.register('/sw.js').catch(() => {});
+  // En la primera visita casi todo se descarga antes de que el service worker esté en marcha: se vuelve
+  // a pedir para que lo guarde. Sale de la caché del navegador, así que apenas gasta red.
+  if (!navigator.serviceWorker.controller) {
+    const again = () => {
+      const since = performance.now();
+      // (con un observador, porque lo que está a medias no consta hasta que acaba)
+      new PerformanceObserver((list) => {
+        for (const { name, startTime } of list.getEntries()) {
+          const { origin, pathname } = new URL(name);
+          if (startTime < since && origin === location.origin && /^\/(data|assets)\//.test(pathname)) void fetch(name).catch(() => {});
+        }
+      }).observe({ type: 'resource', buffered: true });
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', again, { once: true });
+  }
   // El módulo espera al diccionario y a la aplicación: para entonces «load» puede haber pasado ya.
   if (document.readyState === 'complete') register();
   else window.addEventListener('load', register);

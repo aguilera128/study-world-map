@@ -443,7 +443,8 @@ float stippleOctave(vec2 ll, float rows, float px) {
   float shift = mod(row, 2.0) * 0.5;
   float col = floor(ll.x / dLon - shift + 0.5);
   float lonC = (col + shift) * dLon;
-  vec2 cell = vec2(mod(col, cols), row);
+  // (en módulo 289: con decenas de miles de filas, el hash perdería precisión)
+  vec2 cell = mod(vec2(mod(col, cols), row), 289.0);
   float h = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
   float h2 = fract(sin(dot(cell, vec2(269.5, 183.3))) * 43758.5453);
   vec2 jitter = (vec2(h, h2) - 0.5) * 0.28;
@@ -457,7 +458,7 @@ float stippleOctave(vec2 ll, float rows, float px) {
 
 float stipple(vec2 ll, vec3 geo) {
   float px = max(length(fwidth(geo)) * 0.7071, 1e-6);
-  float target = clamp(3.141592654 / (px * 6.5), 48.0, 2400.0);
+  float target = clamp(3.141592654 / (px * 6.5), 48.0, 65536.0);
   float level = log2(target);
   float lo = floor(level);
   float f = fract(level);

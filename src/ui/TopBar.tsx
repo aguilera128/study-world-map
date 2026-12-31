@@ -218,13 +218,13 @@ export function TopBar() {
           aria-pressed={realTime}
           title={t('Tiempo real: dónde es de día y dónde de noche ahora mismo')}
           aria-label={t('Tiempo real')}
-          className={`btn btn-ghost min-h-10! w-10 px-0! text-sm ${WHEN.realTime[1]} ${realTime ? 'bg-ink! text-paper!' : ''}`}
+          className={`btn btn-ghost min-h-10! w-10 px-0! text-sm max-[20rem]:hidden! ${WHEN.realTime[1]} ${realTime ? 'bg-ink! text-paper!' : ''}`}
         >
           <Icon name="daynight" size={19} />
           <span className={playing ? 'sr-only' : WHEN.realTime[0]}>{t('Tiempo real')}</span>
         </button>
 
-        <div role="radiogroup" aria-label={t('Vista del mapa')} className="float flex p-0.5">
+        <div role="radiogroup" aria-label={t('Vista del mapa')} className="float flex p-0.5 max-[20rem]:hidden">
           {(
             [
               ['globe', 'globe', t('Globo 3D')],
@@ -260,14 +260,25 @@ export function TopBar() {
         ) : (
           // En el móvil no cabe todo: el planeta, el idioma y el tema van en un menú.
           <MoreMenu>
+            {/* Con mucho zoom la cabecera no da para todo: estos dos pasan aquí. */}
+            <div className="hidden max-[20rem]:grid">
+              <button type="button" onClick={toggleRealTime} aria-pressed={realTime} className="btn btn-ghost min-h-11 justify-start! px-2.5 text-sm">
+                <Icon name="daynight" size={18} />
+                {t('Tiempo real')}
+              </button>
+              <button type="button" onClick={() => setViewMode(viewMode === 'globe' ? 'flat' : 'globe')} className="btn btn-ghost min-h-11 justify-start! px-2.5 text-sm">
+                <Icon name={viewMode === 'globe' ? 'map' : 'globe'} size={18} />
+                {viewMode === 'globe' ? t('Mapa 2D') : t('Globo 3D')}
+              </button>
+            </div>
             {!playing && (
-              <button type="button" onClick={() => go('ranking')} className="btn btn-ghost min-h-11 justify-start px-2.5 text-sm">
+              <button type="button" onClick={() => go('ranking')} className="btn btn-ghost min-h-11 justify-start! px-2.5 text-sm">
                 <Icon name="trophy" size={18} />
                 {t('Ranking')}
               </button>
             )}
             {!playing && <PlanetButton labels="" />}
-            <button type="button" onClick={toggleTheme} disabled={ink} className="btn btn-ghost min-h-11 justify-start px-2.5 text-sm whitespace-normal!">
+            <button type="button" onClick={toggleTheme} disabled={ink} className="btn btn-ghost min-h-11 justify-start! px-2.5 text-sm whitespace-normal!">
               <Icon name={theme === 'night' ? 'sun' : 'moon'} size={18} className="shrink-0" />
               {themeLabel}
             </button>

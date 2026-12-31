@@ -1,4 +1,4 @@
-import { AnimatePresence, MotionConfig } from 'motion/react';
+import { AnimatePresence, domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { lazy, Suspense, useEffect } from 'react';
 import { parsePreset, parseSharedList } from './app/share';
 import { useApp, useSettings } from './app/store';
@@ -76,6 +76,8 @@ export default function App() {
   return (
     <ErrorBoundary>
       {/* reducedMotion="user": las transiciones respetan la preferencia del sistema */}
+      {/* LazyMotion con `m.*`: sin él viene la librería entera, con arrastre y maquetación, para unos fundidos. */}
+      <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
         <div className="backdrop" />
         {atlas && (
@@ -105,6 +107,7 @@ export default function App() {
           <Loading error={error} />
         )}
       </MotionConfig>
+      </LazyMotion>
     </ErrorBoundary>
   );
 }

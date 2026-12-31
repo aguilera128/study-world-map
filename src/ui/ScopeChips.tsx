@@ -46,11 +46,11 @@ export function ScopeChips({
           role="radio"
           aria-checked={value === list.id}
           onClick={() => onChange(list.id)}
-          className="tile flex min-h-9 items-center gap-1.5 px-3 text-sm font-semibold"
-          title={`${t('Lista de estudio')}: ${plural(list.countries.length, t('país'), t('países'))}`}
+          className="tile flex min-h-9 max-w-full items-center gap-1.5 px-3 text-sm font-semibold"
+          title={`${t(list.name)} · ${t('Lista de estudio')}: ${plural(list.countries.length, t('país'), t('países'))}`}
         >
-          <Icon name="list" size={15} />
-          {t(list.name)}
+          <Icon name="list" size={15} className="shrink-0" />
+          <span className="truncate">{t(list.name)}</span>
         </button>
       ))}
       {children}

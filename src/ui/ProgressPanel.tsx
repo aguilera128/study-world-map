@@ -2,8 +2,9 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { useApp, useMapDef, useProgress, useSettings } from '../app/store';
 import { createCode, deleteRemote, formatCode, joinCode, leaveSync, syncLink, useSync } from '../app/sync';
 import { PALETTES, Style } from '../engine/palette';
-import { modesOf, resolveScope } from '../game/config';
+import { modeDef, modesOf, resolveScope } from '../game/config';
 import { MASTERY_LABELS, summarize } from '../game/progress';
+import { answersOf } from '../game/session';
 import { MODE_ICONS } from './modeIcons';
 import { useTheme } from './hooks';
 import { Icon } from './Icon';
@@ -153,6 +154,8 @@ export function ProgressPanel() {
     const scopes = [...def.filters.map((r) => r.id), ...(def.extras ? lists.map((l) => l.id) : [])].map((id) => resolveScope(atlas, id, lists));
     return scopes.map((scope) => ({
       scope,
+      // Sin nada que preguntar (una lista corta en «Habitantes») no se puede practicar.
+      playable: answersOf(atlas, modeDef(mode, atlas.map), scope.countries).length > 0,
       summary: summarize(
         progress,
         scope.countries.map((i) => atlas.countries[i].id),
@@ -211,20 +214,21 @@ export function ProgressPanel() {
       </ul>
 
       <ul className="mt-5 space-y-1" style={order(5)}>
-        {rows.map(({ scope, summary }) => (
+        {rows.map(({ scope, playable, summary }) => (
           <li key={scope.id}>
             <button
               type="button"
               onClick={() => practice(scope.id)}
-              className="group block w-full rounded-lg px-2 py-2 text-left transition-colors hover:bg-[rgb(var(--shadow)/0.07)]"
-              title={t('Practicar {x}', { x: scope.label })}
+              disabled={!playable}
+              className={`block w-full rounded-lg px-2 py-2 text-left ${playable ? 'group transition-colors hover:bg-[rgb(var(--shadow)/0.07)]' : 'opacity-55'}`}
+              title={playable ? t('Practicar {x}', { x: scope.label }) : scope.label}
             >
               <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                <span className="flex items-center gap-1.5 font-semibold">
-                  {scope.isList && <Icon name="list" size={14} />}
-                  {scope.label}
+                <span className="flex min-w-0 items-center gap-1.5 font-semibold">
+                  {scope.isList && <Icon name="list" size={14} className="shrink-0" />}
+                  <span className="truncate">{scope.label}</span>
                 </span>
-                <span className="tabular text-sm text-ink-soft">
+                <span className="tabular shrink-0 text-sm text-ink-soft">
                   <span className="group-hover:hidden">
                     {summary.mastered} / {summary.total}
                   </span>

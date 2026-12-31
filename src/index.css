@@ -261,6 +261,11 @@ p {
   }
 }
 
+/* Jugando, el aviso de cookies taparía la pregunta o las respuestas: vuelve al terminar. */
+body:has(.map-controls[data-playing]) .swm-consent {
+  display: none;
+}
+
 /* Mientras se ve «El planeta», su leyenda ocupa el sitio de la de los países; y con el menú de capas
    abierto, que también la lleva, la del mapa asomaría por detrás. */
 body:has(.planet-legend, .layers-menu) .map-legend {

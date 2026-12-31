@@ -251,6 +251,9 @@ export function PlanetButton({ labels }: { labels: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewMode]);
   useEffect(() => () => getEngine()?.setPlanetView(null), []);
+  // Otro mapa es otro motor, que empieza sin corte ni atmósfera.
+  const map = useApp((s) => s.atlas?.map);
+  useEffect(() => setOnGlobe(null), [map]);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -265,7 +268,7 @@ export function PlanetButton({ labels }: { labels: string }) {
   const layers = tab === 'interior' ? [...INTERIOR].reverse() : ATMOSPHERE;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} title={t('El planeta por dentro y por fuera')} aria-label={t('El planeta')} className="btn btn-ghost min-h-10 justify-start px-2.5 text-sm">
+      <button type="button" onClick={() => setOpen(true)} title={t('El planeta por dentro y por fuera')} aria-label={t('El planeta')} className="btn btn-ghost min-h-10 justify-start! px-2.5 text-sm">
         <Icon name="target" size={18} />
         <span className={labels}>{t('El planeta')}</span>
       </button>
@@ -305,7 +308,7 @@ export function PlanetButton({ labels }: { labels: string }) {
                   </button>
                 ))}
               </div>
-              <span className="ml-auto flex items-center gap-2">
+              <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
                 <button type="button" onClick={() => show(tab)} className="btn btn-accent min-h-10 px-3.5 text-sm">
                   <Icon name="globe" size={18} />
                   {t('Verlo en el globo 3D')}

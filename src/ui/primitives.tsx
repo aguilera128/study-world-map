@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../app/store';
@@ -81,7 +81,7 @@ export function Panel({ children, label }: { children: ReactNode; label: string 
   };
   const closed = !wide && folded;
   return (
-    <motion.aside
+    <m.aside
       ref={ref}
       aria-label={label}
       initial={{ opacity: 0, x: wide ? -28 : 0, y: wide ? 0 : 40 }}
@@ -116,7 +116,7 @@ export function Panel({ children, label }: { children: ReactNode; label: string 
         </button>
       )}
       <div className="panel-body stagger wide:max-w-[30rem] px-5 pb-7 pt-1 wide:pt-5 wide:pb-8 wide:pl-10 wide:pr-[4.5rem] wide:pt-[clamp(4.75rem,10vh,6rem)]">{children}</div>
-    </motion.aside>
+    </m.aside>
   );
 }
 

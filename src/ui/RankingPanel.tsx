@@ -34,6 +34,7 @@ export function RankingPanel() {
   const go = useApp((s) => s.go);
   const setMap = useApp((s) => s.setMap);
   const setConfig = useSettings((s) => s.setConfig);
+  const saveList = useSettings((s) => s.saveList);
   const lists = useSettings((s) => s.lists);
   const [boards, setBoards] = useState<RankBoard[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -76,6 +77,13 @@ export function RankingPanel() {
     return [...daily, ...out.filter((e) => e.config).sort((a, b) => a.rank - b.rank)];
   }, [boards, atlas, def.extras, lists]);
 
+  const play = (config: NonNullable<Entry['config']>) => {
+    // La lista de ejemplo se puede haber borrado: sin ella se jugaría en Europa.
+    if (config.scope === SAMPLE_LIST.id && !lists.some((l) => l.id === SAMPLE_LIST.id)) saveList(SAMPLE_LIST);
+    setConfig(config);
+    go('home');
+  };
+
   return (
     <Panel label={t('Ranking')}>
       <p className="label" style={order(0)}>
@@ -104,7 +112,7 @@ export function RankingPanel() {
         ) : entries.length === 0 ? (
           <p className="text-sm text-ink-soft">{t('Todavía no hay resultados publicados en este mapa.')}</p>
         ) : (
-          entries.map((entry) => <Board key={entry.board.category} entry={entry} onPlay={entry.config ? () => (setConfig(entry.config!), go('home')) : undefined} />)
+          entries.map((entry) => <Board key={entry.board.category} entry={entry} onPlay={entry.config ? () => play(entry.config!) : undefined} />)
         )}
       </div>
 

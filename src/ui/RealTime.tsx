@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useApp, useSettings, type Layers } from '../app/store';
 import type { MapEngine } from '../engine/MapEngine';
@@ -240,7 +240,7 @@ export function RealTimeStatus() {
   const country = location && location.country >= 0 ? atlas.countries[location.country].name : null;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
@@ -298,6 +298,6 @@ export function RealTimeStatus() {
       </p>
         </>
       )}
-    </motion.div>
+    </m.div>
   );
 }

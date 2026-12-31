@@ -317,8 +317,9 @@ export const TOON: Palette = {
  * funciones del atlas sigan leyéndose igual.
  */
 const INK_STYLES: Record<number, string> = {
-  [Style.blank]: '#e0e6ee',
-  [Style.muted]: '#e7ecf2',
+  // Los que entran en el reto, casi papel; los que no, más oscuros que el mar.
+  [Style.blank]: '#f4f6f9',
+  [Style.muted]: '#c3ccd8',
   [Style.target]: '#1b2634',
   // Mapa político en tonos grises muy próximos: la textura de puntos y las fronteras llevan el peso.
   [Style.political]: '#dce3ec',
