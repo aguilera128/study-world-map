@@ -982,6 +982,7 @@ const zh: Record<string, string> = {
   '{n} satélites, en su posición de ahora. Órbitas: CelesTrak, datos de {time}.': '{n} 颗卫星，显示当前位置。轨道：CelesTrak，数据时间 {time}。',
   'Los geoestacionarios, a 36 000 km, no caben en la vista y no se dibujan.': '地球静止卫星位于 36000 千米高处，超出视野，不予绘制。',
   'No se han podido cargar los satélites.': '无法加载卫星。',
+  'No se han podido cargar: {groups}.': '未能加载：{groups}。',
   'Cargando los satélites…': '正在加载卫星…',
   'Los satélites solo se ven en el globo.': '卫星只在地球仪上显示。',
   'Estación Espacial Internacional': '国际空间站',

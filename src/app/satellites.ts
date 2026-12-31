@@ -10,6 +10,8 @@ import type { SatNow } from '../satellites/orbit';
 // renuevan cada seis horas mientras sigan así.
 
 const REFRESH = SAT_REFRESH_HOURS * 3600_000;
+/** Si falta algún grupo se vuelve a pedir pasado este rato: es lo que calla la función tras un error de CelesTrak. */
+const RETRY = 30 * 60_000;
 /**
  * Cada cuánto se vuelven a trazar las órbitas. Entre tanto el motor solo las gira con la Tierra; lo
  * que se desvía el satélite de su línea en ese rato (el plano de la órbita de la ISS gira unos 5° al
@@ -29,11 +31,14 @@ interface SatInfo {
   counts: Partial<Record<SatGroup, number>>;
   /** Cuántos de los pedidos no se dibujan por estar demasiado lejos (geoestacionarios). */
   beyond: number;
+  /** Los grupos encendidos que no se han podido cargar. */
+  missing: SatGroup[];
+  /** No se ha podido cargar ninguno. */
   failed: boolean;
 }
 
 /** De cuándo son y cuántos son los satélites que se ven. Lo lee la leyenda de las capas. */
-export const useSatelliteInfo = create<SatInfo>(() => ({ fetched: null, counts: {}, beyond: 0, failed: false }));
+export const useSatelliteInfo = create<SatInfo>(() => ({ fetched: null, counts: {}, beyond: 0, missing: [], failed: false }));
 
 /** Dónde están ahora las estaciones con rótulo (grados y radios sobre la superficie). */
 export const useStations = create<Partial<Record<StationId, { lon: number; lat: number; alt: number }>>>(() => ({}));
@@ -74,18 +79,32 @@ async function loadGroup(group: SatGroup): Promise<{ fetched: string; rows: SatR
   return data;
 }
 
+/**
+ * Cada grupo por separado: el que falla no deja sin los demás. Si ya se tenía de antes, se sigue con lo
+ * que hay (unos elementos de hace unas horas aún sirven); si no, queda en `missing`.
+ */
+export async function loadGroups(groups: SatGroup[]): Promise<{ lists: { group: SatGroup; fetched: string; rows: SatRow[] }[]; missing: SatGroup[] }> {
+  const results = await Promise.all(groups.map((group) => loadGroup(group).catch(() => loaded.get(group) ?? null)));
+  const lists = groups.flatMap((group, k) => {
+    const data = results[k];
+    return data ? [{ group, fetched: data.fetched, rows: data.rows }] : [];
+  });
+  if (!lists.length) throw new Error('No se ha podido cargar ningún grupo de satélites.');
+  return { lists, missing: groups.filter((_, k) => !results[k]) };
+}
+
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
 /** Prepara para el motor los satélites de los grupos encendidos. */
 async function build(groups: SatGroup[]): Promise<{ set: SatelliteSet; info: SatInfo; orbits: () => SatelliteOrbits; catalog: SatCatalog }> {
-  const [orbit, ...lists] = await Promise.all([import('../satellites/orbit'), ...groups.map(loadGroup)]);
+  const [orbit, { lists, missing }] = await Promise.all([import('../satellites/orbit'), loadGroups(groups)]);
   // Un satélite puede estar en dos grupos (un meteorológico también es geoestacionario): cuenta en el primero.
   const seen = new Set<number>();
   const chosen: { group: SatGroup; rec: NonNullable<ReturnType<typeof orbit.satrecOf>>; row: SatRow }[] = [];
   const counts: Partial<Record<SatGroup, number>> = {};
   let beyond = 0;
-  groups.forEach((group, k) => {
-    for (const row of lists[k].rows) {
+  lists.forEach(({ group, rows }) => {
+    for (const row of rows) {
       if (seen.has(row[1])) continue;
       seen.add(row[1]);
       if (!fitsOnMap(row)) {
@@ -184,7 +203,7 @@ async function build(groups: SatGroup[]): Promise<{ set: SatelliteSet; info: Sat
     },
     orbit: (index, date) => (chosen[index] ? orbit.orbitPath(chosen[index].rec, date) : null),
   };
-  return { set, info: { fetched, counts, beyond, failed: false }, orbits, catalog };
+  return { set, info: { fetched, counts, beyond, missing, failed: false }, orbits, catalog };
 }
 
 /** Mantiene los satélites en el motor: los de los grupos encendidos, con sus datos al día. */
@@ -202,11 +221,16 @@ export function useSatellites(engine: MapEngine | null, on: boolean, satGroups: 
       engine.setSatelliteOrbits(null);
       useSatCatalog.setState({ catalog: null });
       useStations.setState(noStations);
-      useSatelliteInfo.setState({ fetched: null, counts: {}, beyond: 0, failed: false });
+      useSatelliteInfo.setState({ fetched: null, counts: {}, beyond: 0, missing: [], failed: false });
       return;
     }
     // Al cambiar de grupos, lo de antes se sigue viendo hasta que está lo nuevo.
     let trace: (() => SatelliteOrbits) | null = null;
+    let retry = 0;
+    const again = () => {
+      window.clearTimeout(retry);
+      retry = window.setTimeout(run, RETRY);
+    };
     const run = () =>
       build(wanted).then(
         ({ set, info, orbits, catalog }) => {
@@ -217,8 +241,13 @@ export function useSatellites(engine: MapEngine | null, on: boolean, satGroups: 
           trace = showOrbits ? orbits : null;
           engine.setSatelliteOrbits(trace?.() ?? null);
           useSatelliteInfo.setState(info);
+          if (info.missing.length) again();
         },
-        () => current && useSatelliteInfo.setState({ failed: true }),
+        () => {
+          if (!current) return;
+          useSatelliteInfo.setState({ failed: true });
+          again();
+        },
       );
     void run();
     const timer = window.setInterval(run, REFRESH);
@@ -226,6 +255,7 @@ export function useSatellites(engine: MapEngine | null, on: boolean, satGroups: 
     return () => {
       current = false;
       window.clearInterval(timer);
+      window.clearTimeout(retry);
       window.clearInterval(retrace);
     };
   }, [engine, key, showOrbits]);

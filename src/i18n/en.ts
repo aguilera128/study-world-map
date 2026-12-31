@@ -819,6 +819,7 @@ const en: Record<string, string> = {
   '{n} satélites, en su posición de ahora. Órbitas: CelesTrak, datos de {time}.': '{n} satellites, where they are now. Orbits: CelesTrak, data from {time}.',
   'Los geoestacionarios, a 36 000 km, no caben en la vista y no se dibujan.': 'Geostationary satellites, 36,000 km up, do not fit in the view and are not drawn.',
   'No se han podido cargar los satélites.': 'Could not load the satellites.',
+  'No se han podido cargar: {groups}.': 'Could not load: {groups}.',
   'Cargando los satélites…': 'Loading the satellites…',
   'Los satélites solo se ven en el globo.': 'Satellites are only shown on the globe.',
   'Estación Espacial Internacional': 'International Space Station',

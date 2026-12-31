@@ -94,6 +94,7 @@ function SatelliteLegend() {
           {t('{n} satélites, en su posición de ahora. Órbitas: CelesTrak, datos de {time}.', { n: total.toLocaleString(LOCALE), time: weatherTime(info.fetched) })}
         </p>
       )}
+      {info.fetched && info.missing.length > 0 && <p role="status">{t('No se han podido cargar: {groups}.', { groups: info.missing.map((g) => SAT_NAMES[g]).join(', ') })}</p>}
       {info.fetched && info.beyond > 0 && <p>{t('Los geoestacionarios, a 36 000 km, no caben en la vista y no se dibujan.')}</p>}
       {flat && <p>{t('Los satélites solo se ven en el globo.')}</p>}
       {!info.fetched && !flat && <p role="status">{info.failed ? t('No se han podido cargar los satélites.') : t('Cargando los satélites…')}</p>}

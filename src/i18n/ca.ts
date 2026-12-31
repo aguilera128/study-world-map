@@ -800,6 +800,7 @@ const ca: Record<string, string> = {
   '{n} satélites, en su posición de ahora. Órbitas: CelesTrak, datos de {time}.': '{n} satèl·lits, en la seua posició d’ara. Òrbites: CelesTrak, dades de {time}.',
   'Los geoestacionarios, a 36 000 km, no caben en la vista y no se dibujan.': 'Els geoestacionaris, a 36.000 km, no caben en la vista i no es dibuixen.',
   'No se han podido cargar los satélites.': 'No s’han pogut carregar els satèl·lits.',
+  'No se han podido cargar: {groups}.': 'No s’ha pogut carregar: {groups}.',
   'Cargando los satélites…': 'Carregant els satèl·lits…',
   'Los satélites solo se ven en el globo.': 'Els satèl·lits només es veuen en el globus.',
   'Estación Espacial Internacional': 'Estació Espacial Internacional',

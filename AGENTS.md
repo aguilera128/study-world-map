@@ -263,7 +263,9 @@ repositorio: se descargan a una carpeta temporal cuando hay que regenerar.
   `src/satellites/format.ts`), y la función habla con CelesTrak y guarda la respuesta seis horas en
   la red de Vercel. CelesTrak renueva los datos cada dos horas y pide descargarlos como mucho una
   vez por renovación y dejar de preguntar en cuanto contesta con un error
-  (https://celestrak.org/usage-policy.php): la función se calla media hora tras un error. Lo comparte
+  (https://celestrak.org/usage-policy.php): la función se calla media hora tras un error. Cada despliegue vacía la caché: con dos
+  seguidos, o al probar en producción, CelesTrak puede contestar 403 hasta su siguiente renovación. Cada grupo
+  se carga por separado y el que falta se vuelve a pedir a la media hora. Lo comparte
   con la aplicación `src/satellites/format.ts`; `satellite.js` solo lo carga `src/satellites/orbit.ts`,
   y este con `import()` al encender la capa. Solo se dibujan órbitas de hasta 5 radios terrestres
   (`MAX_ORBIT_RADII`): con la capa encendida la cámara puede alejarse hasta verlas enteras (`reach`
