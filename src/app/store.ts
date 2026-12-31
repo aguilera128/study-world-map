@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { loadAtlas, type Atlas } from '../atlas/atlas';
 import { warmMesh } from '../atlas/meshAsync';
-import { warmBitmap } from '../engine/bitmaps';
+import { bitmapsSettled, warmBitmap } from '../engine/bitmaps';
 import type { MapId } from '../atlas/types';
 import type { Padding } from '../engine/camera';
 import type { PointerInfo, ViewMode } from '../engine/MapEngine';
@@ -569,8 +569,9 @@ export const useApp = create<AppState>()((set, get) => {
         const { layers } = useSettings.getState();
         const images = ['/data/depth.webp', '/data/seabed.webp', '/data/currents.png'];
         if (layers.relief) images.push('/data/relief.webp');
-        if (layers.stars && document.documentElement.dataset.theme === 'night') images.push('/data/milkyway.webp');
         for (const url of images) void warmBitmap(url).catch(() => {});
+        // La Vía Láctea pesa más que todas ellas juntas y es el fondo: espera a que el globo esté completo.
+        if (layers.stars && document.documentElement.dataset.theme === 'night') void bitmapsSettled().then(() => warmBitmap('/data/milkyway.webp')).catch(() => {});
         set({ atlas, error: null, location: approximateLocation(atlas), country: offeredCountry(atlas, get().country) });
       } catch (e) {
         set({ error: e instanceof Error ? e.message : t('No se pudo cargar el mapa.') });

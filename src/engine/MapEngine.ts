@@ -26,6 +26,7 @@ import {
   type IUniform,
   ImageLoader,
   Texture,
+  RedFormat,
   RepeatWrapping,
   NoColorSpace,
   type Object3D,
@@ -33,7 +34,7 @@ import {
 import type { Atlas } from '../atlas/atlas';
 import type { MeshData } from '../atlas/mesh';
 import type { Bounds } from '../atlas/types';
-import { takeBitmap } from './bitmaps';
+import { bitmapsSettled, takeBitmap } from './bitmaps';
 import { CameraRig, MIN_HEIGHT, type Padding, type Pose, type ScreenPoint } from './camera';
 import { fillGeometry, frameGeometry, lineGeometry, markerGeometry, oceanGeometry, quadGeometry, starGeometry, wallGeometry } from './geometry';
 import { FeatureLabels, type MapFeature } from './labels';
@@ -326,6 +327,7 @@ export class MapEngine {
   private graticuleLabels: FeatureLabels | null = null;
   private zoneLabels: FeatureLabels | null = null;
   private skyTexture: { value: Texture | null } = { value: null };
+  private skyAsked = false;
   /** El fondo de nebulosas del huevo de pascua, que ocupa el sitio de la Vía Láctea mientras está encendido. */
   private toonSky: { value: Texture | null } = { value: null };
   private skyToon = { value: 0 };
@@ -503,6 +505,7 @@ export class MapEngine {
     this.disposables.push(flow);
     this.own.ocean.uFlow.value = flow;
     seabed.colorSpace = NoColorSpace;
+    seabed.format = RedFormat; // gris: ver image()
     seabed.wrapS = RepeatWrapping;
     this.disposables.push(seabed);
     this.own.ocean.uSeabed.value = seabed;
@@ -513,6 +516,7 @@ export class MapEngine {
       this.invalidate();
     });
     shade.colorSpace = NoColorSpace;
+    shade.format = RedFormat;
     shade.wrapS = RepeatWrapping;
     this.disposables.push(shade);
     this.own.ocean.uShade.value = shade;
@@ -630,6 +634,9 @@ export class MapEngine {
    * Textura de una imagen. Se decodifica fuera del hilo principal (ver ./bitmaps.ts) y, una vez en
    * la tarjeta gráfica, la copia decodificada se suelta: son hasta 32 MB por imagen. Si el navegador
    * no puede hacerlo así, se carga como una imagen normal.
+   *
+   * A las que son grises (profundidad, fondo del mar, relieve y luces), de las que el sombreador solo
+   * lee el rojo, quien las pide les pone RedFormat: con cuatro canales ocuparían el cuádruple.
    */
   private image(url: string, onLoad: () => void, texture = new Texture()): Texture {
     this.sources.set(texture, { url, onLoad });
@@ -1564,6 +1571,7 @@ export class MapEngine {
       this.invalidate();
     });
     relief.colorSpace = NoColorSpace;
+    relief.format = RedFormat;
     relief.wrapS = RepeatWrapping;
     relief.anisotropy = 4;
     this.disposables.push(relief);
@@ -1572,25 +1580,34 @@ export class MapEngine {
 
   /** Pide la textura de la Vía Láctea y los catálogos de estrellas la primera vez que el cielo está a la vista. */
   private loadSky() {
-    if (this.skyTexture.value || !this.showStars || this.palette.stars <= 0) return;
+    if (this.skyAsked || !this.showStars || this.palette.stars <= 0) return;
+    this.skyAsked = true;
+    // Estrellas brillantes (catálogo Yale: 50 KB): con ellas el cielo no está vacío mientras llega el resto.
+    void this.loadStars('/data/stars-bright.bin');
+    // Lo demás del cielo es lo que más pesa del mapa: se pide cuando el globo ya tiene sus imágenes.
+    void bitmapsSettled().then(() => !this.disposed && this.loadDeepSky());
+  }
+
+  private loadDeepSky() {
     const galaxy = this.image('/data/milkyway.webp', () => this.invalidate());
     galaxy.wrapS = RepeatWrapping;
     galaxy.generateMipmaps = false;
     galaxy.minFilter = LinearFilter;
     this.disposables.push(galaxy);
     this.skyTexture.value = galaxy;
-    const loadStars = (url: string) =>
-      fetch(url)
-        .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(String(res.status)))))
-        .then((data) => {
-          if (this.disposed) return;
-          this.add(new Points(starGeometry(data, new Date()), this.starMaterial), -1);
-          this.invalidate();
-        })
-        .catch(() => {});
-    // Estrellas brillantes (catálogo Yale: 50 KB) y, con aceleración gráfica, las débiles (Hipparcos: 440 KB).
-    void loadStars('/data/stars-bright.bin');
-    if (!this.weak) void loadStars('/data/stars.bin');
+    // Con aceleración gráfica, también las estrellas débiles (Hipparcos: 440 KB).
+    if (!this.weak) void this.loadStars('/data/stars.bin');
+  }
+
+  private loadStars(url: string) {
+    return fetch(url)
+      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(String(res.status)))))
+      .then((data) => {
+        if (this.disposed) return;
+        this.add(new Points(starGeometry(data, new Date()), this.starMaterial), -1);
+        this.invalidate();
+      })
+      .catch(() => {});
   }
 
   /** Gira el cielo: hora sidérea de Greenwich, en grados. */
@@ -1610,6 +1627,7 @@ export class MapEngine {
         this.invalidate();
       });
       lights.colorSpace = NoColorSpace;
+      lights.format = RedFormat;
       lights.wrapS = RepeatWrapping;
       this.disposables.push(lights);
       this.own.fill.uLights.value = lights;

@@ -12,6 +12,8 @@
 const OPTIONS: ImageBitmapOptions = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
 
 const pending = new Map<string, Promise<ImageBitmap>>();
+/** Las que se están descargando o decodificando, las haya recogido alguien o no. */
+const loading = new Set<Promise<ImageBitmap>>();
 let flips: Promise<boolean> | undefined;
 
 /** ¿El navegador voltea la imagen cuando se le pide? Alguno acepta la opción y no hace nada. */
@@ -41,11 +43,22 @@ export function warmBitmap(url: string): Promise<ImageBitmap> {
       if (!res.ok) throw new Error(`No se pudo cargar ${url} (${res.status})`);
       return createImageBitmap(await res.blob(), OPTIONS);
     });
+    const mine = image;
+    const done = () => void loading.delete(mine);
+    loading.add(mine);
     // Quien la pidió por adelantado no espera el resultado: que un fallo no quede sin atender.
-    image.catch(() => pending.delete(url));
-    pending.set(url, image);
+    mine.then(done, () => {
+      done();
+      pending.delete(url);
+    });
+    pending.set(url, mine);
   }
   return image;
+}
+
+/** Cuando no quede ninguna imagen a medias: para lo que puede esperar y, si no, les quitaría conexión. */
+export async function bitmapsSettled(): Promise<void> {
+  while (loading.size) await Promise.allSettled(loading);
 }
 
 /** La imagen, para quien la va a usar: no se guarda copia (decodificada ocupa decenas de megas). */

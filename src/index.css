@@ -775,8 +775,9 @@ p {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Unos latidos y se queda quieto: una sombra animada sin fin tiene al navegador repintando siempre. */
   .sun-marker {
-    animation: sun-glow 5s ease-in-out infinite;
+    animation: sun-glow 5s ease-in-out 4;
   }
 }
 
@@ -877,7 +878,12 @@ p {
   border-radius: 50%;
   background: var(--accent);
   border: 2px solid #fff;
-  animation: you-pulse 2.2s ease-out infinite;
+  animation: you-pulse 2.2s ease-out 4;
+}
+
+/* Detrás del globo no se animan; al volver a asomar, laten otra vez. */
+[data-hidden] :is(.sun-marker, .you-dot) {
+  animation: none;
 }
 
 .you-label {
@@ -913,6 +919,7 @@ p {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
