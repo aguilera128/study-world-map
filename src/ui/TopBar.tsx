@@ -164,6 +164,9 @@ export function TopBar() {
   );
 
   return (
+    <>
+    {/* Aparte de la cabecera, que va por encima de los paneles: así no los oscurece. */}
+    <div aria-hidden="true" className="top-veil" />
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 py-3 wide:px-8 wide:py-5">
       {/* Durante la partida la marca no navega: se sale con el botón «Salir» del marcador. */}
       <button
@@ -290,5 +293,6 @@ export function TopBar() {
         )}
       </div>
     </header>
+    </>
   );
 }

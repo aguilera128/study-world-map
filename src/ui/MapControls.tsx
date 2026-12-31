@@ -1,4 +1,5 @@
-import { DENSITY_LABELS } from '../game/population';
+import { DENSITY_LABELS, density } from '../game/population';
+import type { Country } from '../atlas/types';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getEngine } from '../app/engineRef';
 import { LAYERS, offInGame, showWhole, useApp, useSettings, type LayerId } from '../app/store';
@@ -99,6 +100,50 @@ function SatelliteLegend() {
   );
 }
 
+type ColorLayer = 'climate' | 'population';
+
+/** Qué significa cada color de la capa de climas o de la de densidad: los mismos con los que se pinta. */
+function ColorLegend({ kind, className }: { kind: ColorLayer; className: string }) {
+  const { styles } = PALETTES[useTheme()];
+  const [title, labels, first] =
+    kind === 'climate' ? [t('Clima'), CLIMATE_KEYS.map(climateLabel), Style.climate] : [t('Habitantes por km²'), DENSITY_LABELS, Style.density];
+  return (
+    <ul className={`text-xs font-semibold text-ink-soft ${className}`} aria-label={title}>
+      {labels.map((label, i) => (
+        <li key={label} className="tabular flex shrink-0 items-center gap-1.5">
+          <span className="h-3 w-3 shrink-0 rounded-[3px] border border-rule-strong" style={{ background: styles[first + i].color }} />
+          {label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Leyenda de climas o de densidad sobre el mapa, a la vista mientras los países llevan esos colores. */
+function MapLegend({ bottom }: { bottom: number }) {
+  const atlas = useApp((s) => s.atlas)!;
+  // En las listas solo se colorean los países de la que se está editando. Y la temperatura va encima
+  // de los colores y los cambia (con el planeta de dibujos no se pinta).
+  const colored = useApp((s) => s.screen === 'home' || s.screen === 'explore' || (s.screen === 'lists' && !!s.draft?.countries.length));
+  const toon = useApp((s) => s.toon);
+  const layers = useSettings((s) => s.layers);
+  const some = (test: (country: Country) => boolean) => atlas.quizzable.some((i) => test(atlas.countries[i]));
+  // Con las dos encendidas mandan los climas, como en el mapa (computeMapState).
+  const kind: ColorLayer | null =
+    layers.climate && some((c) => c.climate.length > 0) ? 'climate' : layers.population && some((c) => density(c) !== null) ? 'population' : null;
+  if (!colored || !kind || (layers.weatherTemp && !toon)) return null;
+  return (
+    // En el móvil, una fila que se desliza junto a los controles; en ancho, una lista a su izquierda.
+    <div
+      className="map-strip map-legend thin-scroll float fixed z-[19] flex min-h-[2.625rem] items-center gap-x-3 overflow-x-auto bg-surface! px-3.5 wide:right-32 wide:block wide:py-2.5"
+      style={{ bottom }}
+    >
+      <p className="shrink-0 text-xs font-semibold text-ink wide:mb-1.5">{kind === 'climate' ? t('Clima') : t('Habitantes por km²')}</p>
+      <ColorLegend kind={kind} className="flex gap-x-3 whitespace-nowrap wide:flex-col wide:gap-y-1" />
+    </div>
+  );
+}
+
 /** Botón de capas: qué se dibuja sobre el mapa. */
 function LayersMenu() {
   const [open, setOpen] = useState(false);
@@ -117,7 +162,6 @@ function LayersMenu() {
   const map = useApp((s) => s.atlas?.map ?? 'world');
   const parked = (id: LayerId) => playing && offInGame(map).includes(id);
   const realTime = useSettings((s) => s.realTime);
-  const theme = useTheme();
   const toon = useApp((s) => s.toon);
   const toggleToon = useApp((s) => s.toggleToon);
 
@@ -183,34 +227,26 @@ function LayersMenu() {
       <SatelliteLegend />
     </div>
   );
-  const legends = (
-    <>
-      {layers.climate && (
-        // Leyenda del mapa de climas, con los mismos colores con los que se pinta.
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs font-semibold text-ink-soft wide:grid-cols-1" aria-label={t('Clima')}>
-          {CLIMATE_KEYS.map((key, i) => (
-            <li key={key} className="flex items-center gap-1.5">
-              <span className="h-3 w-3 shrink-0 rounded-[3px] border border-rule-strong" style={{ background: PALETTES[theme].styles[Style.climate + i].color }} />
-              {climateLabel(key)}
-            </li>
-          ))}
-        </ul>
-      )}
-      {layers.population && (
-        // Leyenda del mapa de densidad, con los mismos colores con los que se pinta.
-        <div className="text-xs font-semibold text-ink-soft">
-          <p className="mb-1">{t('Habitantes por km²')}</p>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-1 wide:grid-cols-1">
-            {DENSITY_LABELS.map((label, i) => (
-              <li key={label} className="tabular flex items-center gap-1.5">
-                <span className="h-3 w-3 shrink-0 rounded-[3px] border border-rule-strong" style={{ background: PALETTES[theme].styles[Style.density + i].color }} />
-                {label}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1.5 font-normal text-ink-faint">{t('Fuente: Banco Mundial')}</p>
+  // La leyenda de los colores, junto a sus interruptores.
+  const colorLegends = (
+    <div className="flex flex-col gap-3 pl-8">
+      {layers.climate && !parked('climate') && (
+        <div className="mt-1 text-xs text-ink-soft">
+          <p className="mb-1 font-semibold">{t('Clima')}</p>
+          <ColorLegend kind="climate" className="grid grid-cols-2 gap-x-3 gap-y-1 wide:grid-cols-1" />
         </div>
       )}
+      {layers.population && !parked('population') && (
+        <div className="mt-1 text-xs text-ink-soft">
+          <p className="mb-1 font-semibold">{t('Habitantes por km²')}</p>
+          <ColorLegend kind="population" className="grid grid-cols-2 gap-x-3 gap-y-1 wide:grid-cols-1" />
+          <p className="mt-1.5 text-ink-faint">{t('Fuente: Banco Mundial')}</p>
+        </div>
+      )}
+    </div>
+  );
+  const legends = (
+    <>
       {layers.tectonics && <p className="text-xs text-ink-faint">{t('Placas: P. Bird (2003), vía H. Ahlenius. Volcanes: NOAA.')}</p>}
       {layers.satellite && <p className="text-xs text-ink-faint">{t('Imagen: Blue Marble (NASA).')}</p>}
     </>
@@ -220,7 +256,7 @@ function LayersMenu() {
       {playing && <p className="text-xs text-ink-faint">{t('Durante la partida algunas capas se apartan para que el mapa se lea mejor. Al terminar vuelven como estaban.')}</p>}
       {LAYER_GROUPS.map((g, i) => (
         // La leyenda del tiempo va con sus interruptores: dice de qué hora es lo que se acaba de encender.
-        <div key={g.title}>{group(g.title, g.ids, i === LAYER_GROUPS.length - 1 ? toonRow : g.ids.includes('weatherTemp') ? weatherLegend : g.ids.includes('satellites') ? satelliteLegend : undefined)}</div>
+        <div key={g.title}>{group(g.title, g.ids, i === LAYER_GROUPS.length - 1 ? toonRow : g.ids.includes('weatherTemp') ? weatherLegend : g.ids.includes('climate') ? colorLegends : g.ids.includes('satellites') ? satelliteLegend : undefined)}</div>
       ))}
       {legends}
       {realTime ? (
@@ -250,7 +286,7 @@ function LayersMenu() {
       {open && wide && (
         // La tarjeta no se desplaza: lo hace una caja interior, separada del borde. Así la barra de
         // desplazamiento no pisa el borde ni las esquinas redondeadas.
-        <div className="float absolute bottom-0 right-12 w-[17rem] bg-surface! py-2 pr-1" role="group" aria-label={t('Capas del mapa')}>
+        <div className="layers-menu float absolute bottom-0 right-12 w-[17rem] bg-surface! py-2 pr-1" role="group" aria-label={t('Capas del mapa')}>
           <div
             // Con el tiempo real encendido, su tarjeta ocupa la esquina de arriba: el menú acaba antes de llegar a ella.
             className={`thin-scroll flex flex-col gap-3 overflow-y-auto py-1 pl-3.5 pr-2.5 ${realTime ? 'max-h-[calc(100dvh-21.5rem)]' : 'max-h-[calc(100dvh-10rem)]'}`}
@@ -296,7 +332,9 @@ export function MapControls() {
 
   // En la portada y con pantalla ancha, el enlace para apoyar el proyecto va en la esquina, bajo los
   // controles (en el móvil esa esquina es de la hoja inferior y el enlace se queda en el panel).
-  const donate = useWide() && DONATE && screen === 'home';
+  const wide = useWide();
+  const donate = wide && DONATE && screen === 'home';
+  const bottom = Math.max(donate ? 44 : 16, pad.bottom + 12);
 
   return (
     <>
@@ -304,7 +342,7 @@ export function MapControls() {
         // Por encima de la tarjeta de la hora (z-30): si el menú de capas llega hasta ella, la tapa él.
         className={`map-controls float fixed right-3 z-[31] flex flex-col divide-y divide-rule wide:right-8 ${settled ? 'transition-[bottom] duration-300' : ''}`}
         data-playing={screen === 'play' || undefined}
-        style={{ bottom: Math.max(donate ? 44 : 16, pad.bottom + 12) }}
+        style={{ bottom }}
       >
         {/* En pantallas táctiles el zoom se hace pellizcando: solo queda la vuelta a la vista general. */}
         <span className="flex flex-col divide-y divide-rule pointer-coarse:hidden">
@@ -315,8 +353,9 @@ export function MapControls() {
         <LayersMenu />
         <ExportMenu />
       </div>
+      <MapLegend bottom={bottom} />
       {donate && (
-        <a href={t('/donar/')} className="fixed bottom-3 right-8 z-30 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-ink-soft transition-colors hover:text-accent">
+        <a href={t('/donar/')} className="fixed bottom-2 right-8 z-30 inline-flex items-center gap-1.5 rounded-full bg-paper/75 px-2.5 py-1 text-[0.8125rem] font-semibold text-ink transition-colors hover:text-accent">
           <Icon name="heart" size={15} />
           {t('Gratis y sin anuncios. ¿Te ayuda? Apoya el proyecto')}
         </a>

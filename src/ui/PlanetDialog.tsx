@@ -374,7 +374,7 @@ export function PlanetButton({ labels }: { labels: string }) {
           // En el móvil va sobre la hoja y en una sola fila que se desliza: más alta taparía el planeta.
           // (Con ratón, que no la puede deslizar, se parte en las que hagan falta.)
           <div
-            className="planet-legend float fixed z-40 flex items-center gap-x-4 gap-y-2 bg-surface! pl-3.5 wide:bottom-6 wide:left-[31rem] wide:right-20 wide:mx-auto wide:max-w-[44rem] wide:flex-wrap wide:px-4 wide:py-3"
+            className="map-strip planet-legend float fixed z-40 flex items-center gap-x-4 gap-y-2 bg-surface! pl-3.5 wide:bottom-6 wide:left-[31rem] wide:right-20 wide:mx-auto wide:max-w-[44rem] wide:flex-wrap wide:px-4 wide:py-3"
             style={wide ? undefined : { bottom: pad.bottom + 12 }}
           >
             <div className="flex min-w-0 flex-1 gap-x-4 gap-y-1 overflow-x-auto py-1 [scrollbar-width:none] pointer-fine:flex-wrap wide:contents">

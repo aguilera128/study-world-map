@@ -253,11 +253,43 @@ p {
   }
 }
 
-/* Leyenda de «El planeta» en el móvil: en una fila sobre la hoja, sin llegar a los controles del mapa. */
+/* Leyendas sobre el mapa (climas, densidad, «El planeta») en el móvil: en una fila sobre la hoja, sin llegar a los controles del mapa. */
 @media (max-width: 59.99rem) {
-  .planet-legend {
+  .map-strip {
     left: 0.75rem;
     right: 4rem;
+  }
+}
+
+/* Mientras se ve «El planeta», su leyenda ocupa el sitio de la de los países; y con el menú de capas
+   abierto, que también la lleva, la del mapa asomaría por detrás. */
+body:has(.planet-legend, .layers-menu) .map-legend {
+  display: none;
+}
+
+/* En una ventana ancha y baja, los diez climas en una columna llegarían a la tarjeta de la hora. */
+@media (min-width: 60rem) and (max-height: 34rem) {
+  .map-legend ul {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 0.75rem;
+  }
+}
+
+/* Velo detrás de la barra superior: con el mapa acercado, sus textos caen sobre cualquier color. Va
+   justo por encima de los rótulos del mapa (15) y por debajo de todo lo demás. */
+.top-veil {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 16;
+  height: 5rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 66%, transparent) 30%, color-mix(in srgb, var(--paper) 50%, transparent) 60%, transparent);
+}
+
+@media (min-width: 60rem) {
+  .top-veil {
+    height: 6rem;
   }
 }
 
@@ -281,18 +313,18 @@ p {
       border-inline-end: 1px solid var(--rule);
     }
   }
-  .planet-legend {
+  .map-strip {
     left: 14.25rem;
     right: 0.75rem;
   }
   @media (pointer: coarse) {
-    .planet-legend {
+    .map-strip {
       left: 9rem;
     }
   }
   /* En horizontal llega a la altura de la tarjeta de la hora: se para antes. */
   @media (min-width: 40rem) {
-    .planet-legend {
+    .map-strip {
       right: 9rem;
     }
   }

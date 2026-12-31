@@ -77,8 +77,8 @@ function worldIn(lang) {
 // ───────────────────────── plantilla común ─────────────────────────
 
 const CSS = `
-    :root { --paper:#f1eadb; --surface:#faf6ec; --ink:#1b2a3a; --soft:#485868; --rule:rgb(27 42 58/.16); --accent:#d5462a; color-scheme:light; }
-    @media (prefers-color-scheme: dark) { :root { --paper:#0d1520; --surface:#162231; --ink:#efe7d6; --soft:#b3bcc7; --rule:rgb(239 231 214/.15); --accent:#ff7654; color-scheme:dark; } }
+    :root { --paper:#f1eadb; --surface:#faf6ec; --ink:#1b2a3a; --soft:#485868; --rule:rgb(27 42 58/.16); --accent:#d5462a; --on-accent:#fff7ee; color-scheme:light; }
+    @media (prefers-color-scheme: dark) { :root { --paper:#0d1520; --surface:#162231; --ink:#efe7d6; --soft:#b3bcc7; --rule:rgb(239 231 214/.15); --accent:#ff7654; --on-accent:#1d0d08; color-scheme:dark; } }
     * { box-sizing: border-box; }
     body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
     main { max-width:58rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
@@ -91,7 +91,8 @@ const CSS = `
     a { color:var(--accent); }
     .brand { display:inline-flex; align-items:center; gap:.5rem; color:var(--ink); font-weight:700; text-decoration:none; }
     .lead { font-size:1.125rem; color:var(--soft); max-width:42rem; }
-    .cta { display:inline-block; margin:.5rem 0 1rem; padding:.75rem 1.25rem; border-radius:10px; background:var(--accent); color:#fff7ee; font-weight:700; text-decoration:none; }
+    .cta { display:inline-block; margin:.5rem 0 1rem; padding:.75rem 1.25rem; border-radius:10px; background:var(--accent); color:var(--on-accent); font-weight:700; text-decoration:none; }
+    @supports (color:color-mix(in srgb,red,blue)) { .cta { background:color-mix(in srgb, var(--accent) 88%, black); } }
     nav.toc { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0; }
     nav.toc a { padding:.3rem .7rem; border:1px solid var(--rule); border-radius:999px; text-decoration:none; color:var(--ink); background:var(--surface); }
     .table-wrap { overflow-x:auto; }
