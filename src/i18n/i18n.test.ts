@@ -5,7 +5,7 @@ import { COUNTRY_MAPS, type CountryMap } from '../game/countryMaps';
 import { LANGS, pathLang, preferredLang, t, tc, VIEW_IN } from './index';
 
 /** Contextos que usan los países (src/game/countryMaps.ts): un diccionario puede llevar «texto|contexto» o no. */
-const CONTEXTS = new Set(Object.values<CountryMap>(COUNTRY_MAPS).flatMap((map) => map.context ?? []));
+const CONTEXTS = new Set(Object.values<CountryMap>(COUNTRY_MAPS).flatMap((map) => map.context ?? [])).add('mundo');
 /** ¿Es la traducción propia de un contexto para un texto que existe? */
 const isContextual = (key: string, texts: Set<string>) => {
   const cut = key.lastIndexOf('|');

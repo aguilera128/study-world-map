@@ -10,6 +10,7 @@ permissions:
   contents: read
 
 jobs:
+  # Vercel espera a este trabajo, por su nombre, antes de publicar: no cambiarlo sin cambiarlo allí.
   check:
     runs-on: ubuntu-latest
     steps:

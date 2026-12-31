@@ -32,6 +32,11 @@
      para que el blanco llegue a 4,5:1: 5,64 (ok), 4,75 (help) y 6,52:1 (bad). */
   --on-tone: #fff;
   --tone-shade: 15%;
+  /* Los mismos tonos como texto, oscurecidos hasta 4,5:1 sobre --paper, --surface y su propio fondo suave. */
+  --ok-text: color-mix(in srgb, var(--ok) 80%, black);
+  --help-text: color-mix(in srgb, var(--help) 70%, black);
+  --bad-text: color-mix(in srgb, var(--bad) 85%, black);
+  --accent-text: color-mix(in srgb, var(--accent) 85%, black);
   --highlight: #ffd95a;
   --shadow: 27 42 58;
   --grain-opacity: 0.5;
@@ -58,6 +63,10 @@
   /* Los tonos son claros: texto oscuro encima, 9,07 (ok), 10,62 (help) y 6,99:1 (bad). */
   --on-tone: #0d1520;
   --tone-shade: 0%;
+  --ok-text: var(--ok);
+  --help-text: var(--help);
+  --bad-text: var(--bad);
+  --accent-text: var(--accent);
   --highlight: #ffd866;
   --shadow: 0 0 0;
   --grain-opacity: 0.22;
@@ -81,6 +90,10 @@
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
   --color-on-tone: var(--on-tone);
+  --color-ok-text: var(--ok-text);
+  --color-help-text: var(--help-text);
+  --color-bad-text: var(--bad-text);
+  --color-accent-text: var(--accent-text);
   --color-ok-tone: color-mix(in srgb, var(--ok), black var(--tone-shade));
   --color-help-tone: color-mix(in srgb, var(--help), black var(--tone-shade));
   --color-bad-tone: color-mix(in srgb, var(--bad), black var(--tone-shade));
@@ -908,7 +921,8 @@ body:has(.planet-legend, .layers-menu) .map-legend {
 }
 
 /* Junto al borde de abajo, la ficha sale encima del astro. */
-.sky-marker[data-up] .sky-tip {
+.sky-marker[data-up] .sky-tip,
+.sat-card[data-up] .sky-tip {
   top: auto;
   bottom: calc(100% + 6px);
 }

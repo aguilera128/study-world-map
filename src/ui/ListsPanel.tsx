@@ -59,7 +59,7 @@ function ListRow({ list }: { list: StudyList }) {
         {state === 'deleting' ? (
           <>
             <span className="mr-1 text-ink-soft">{t('¿Eliminar esta lista?')}</span>
-            <button type="button" onClick={() => deleteList(list.id)} className="btn min-h-8 px-2.5 text-sm text-bad">
+            <button type="button" onClick={() => deleteList(list.id)} className="btn min-h-8 px-2.5 text-sm text-bad-text">
               {t('Sí, eliminar')}
             </button>
             <button type="button" onClick={() => setState('idle')} className="btn min-h-8 px-2.5 text-sm">

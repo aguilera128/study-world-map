@@ -78,7 +78,7 @@ function LangMenu() {
               hrefLang={id}
               lang={id}
               aria-current={id === lang ? 'true' : undefined}
-              className={`rounded-lg px-3 py-1.5 text-sm font-semibold no-underline hover:bg-[rgb(var(--shadow)/0.08)] ${id === lang ? 'text-accent' : 'text-ink'}`}
+              className={`rounded-lg px-3 py-1.5 text-sm font-semibold no-underline hover:bg-[rgb(var(--shadow)/0.08)] ${id === lang ? 'text-accent-text' : 'text-ink'}`}
             >
               {LANGS[id]}
             </a>

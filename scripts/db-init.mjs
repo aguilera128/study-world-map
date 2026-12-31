@@ -76,34 +76,41 @@ async function main() {
   for (const [name, ok] of checks) console.log(ok ? '  bien ' : '  MAL  ', name);
   if (checks.some(([, ok]) => !ok)) process.exitCode = 1;
 
-  // El ranking, en una categoría poco jugada y con apodos de prueba que se borran al final.
+  // El ranking, en una categoría sin resultados: al publicar se borra lo que sale de los diez mejores, y
+  // esos podrían ser de alguien. Los apodos llevan cifras al azar y al final solo se borran esos.
   const { default: ranking } = await import('../api/ranking.ts');
   const category = 'fisico/name/type/fisico-tierras/all';
+  const [NICK_A, NICK_B] = ['a', 'b'].map((x) => `prueba${x}${String(Math.floor(Math.random() * 1e4)).padStart(4, '0')}`);
   const rank = async (method, body, headers = {}) => {
     const path = method === 'GET' ? `/api/ranking?c=${encodeURIComponent(body)}` : '/api/ranking';
     const res = await ranking.fetch(new Request(`http://local${path}`, { method, body: method === 'GET' ? undefined : JSON.stringify(body), headers }));
     return { status: res.status, cache: res.headers.get('cache-control'), body: await res.json() };
   };
-  const entry = (extra) => ({ category, nick: 'Prueba uno', grade: 10, ms: 60_000, total: 10, ...extra });
+  const entry = (extra) => ({ category, nick: NICK_A, grade: 10, ms: 60_000, total: 10, ...extra });
   const rowOf = (res, nick) => res.body.top?.find((r) => r.nick === nick);
-  await sql`delete from ranking where nick like 'Prueba %'`;
+  const [{ n: busy }] = await sql`select count(*)::int as n from ranking where category = ${category}`;
+  if (busy) {
+    console.log(`  El ranking no se ha probado: «${category}» tiene ${busy} resultados. Elige otra categoría vacía.`);
+    process.exitCode = 1;
+    return;
+  }
   const posted = await rank('POST', entry(), { 'x-vercel-ip-country': 'ES' });
   const worse = await rank('POST', entry({ ms: 90_000 }));
   const better = await rank('POST', entry({ ms: 30_000 }));
-  const other = await rank('POST', entry({ nick: 'Prueba dos', grade: 9.5 }));
+  const other = await rank('POST', entry({ nick: NICK_B, grade: 9.5 }));
   const read = await rank('GET', category);
   const rankChecks = [
     ['publicar', posted.status === 201 && posted.body.entered === true],
-    ['el país sale de la cabecera, en minúsculas', rowOf(posted, 'Prueba uno')?.country === 'es'],
+    ['el país sale de la cabecera, en minúsculas', rowOf(posted, NICK_A)?.country === 'es'],
     ['un resultado peor del mismo apodo no entra', worse.status === 200 && worse.body.entered === false],
-    ['uno mejor sustituye al anterior', better.status === 201 && better.body.top.filter((r) => r.nick === 'Prueba uno').length === 1 && rowOf(better, 'Prueba uno')?.ms === 30_000],
-    ['sin cabecera de país, sin bandera', rowOf(other, 'Prueba dos')?.country === null],
-    ['leer, ordenado y con caché', read.status === 200 && /s-maxage=60/.test(read.cache) && read.body.top.findIndex((r) => r.nick === 'Prueba uno') < read.body.top.findIndex((r) => r.nick === 'Prueba dos')],
+    ['uno mejor sustituye al anterior', better.status === 201 && better.body.top.filter((r) => r.nick === NICK_A).length === 1 && rowOf(better, NICK_A)?.ms === 30_000],
+    ['sin cabecera de país, sin bandera', rowOf(other, NICK_B)?.country === null],
+    ['leer, ordenado y con caché', read.status === 200 && /s-maxage=60/.test(read.cache) && read.body.top.findIndex((r) => r.nick === NICK_A) < read.body.top.findIndex((r) => r.nick === NICK_B)],
     ['como mucho diez', read.body.top.length <= 10],
     ['resumen de todos los rankings', await (async () => {
       const res = await ranking.fetch(new Request('http://local/api/ranking'));
       const board = (await res.json()).boards?.find((b) => b.category === category);
-      return res.status === 200 && board?.count === 2 && board.best.nick === 'Prueba uno';
+      return res.status === 200 && board?.count === 2 && board.best.nick === NICK_A;
     })()],
     ['apodo no válido', (await rank('POST', entry({ nick: 'ana@correo.es' }))).status === 422],
     ['categoría desconocida', (await rank('POST', entry({ category: 'world/locate/map/marte/10' }))).status === 400 && (await rank('GET', 'x')).status === 400],
@@ -111,7 +118,7 @@ async function main() {
     ['petición que no es JSON', (await ranking.fetch(new Request('http://local/api/ranking', { method: 'POST', body: 'hola' }))).status === 400],
     ['método no permitido', (await rank('DELETE', {})).status === 405],
   ];
-  await sql`delete from ranking where nick like 'Prueba %'`;
+  await sql`delete from ranking where category = ${category} and nick in (${NICK_A}, ${NICK_B})`;
   for (const [name, ok] of rankChecks) console.log(ok ? '  bien ' : '  MAL  ', name);
   if (rankChecks.some(([, ok]) => !ok)) process.exitCode = 1;
 }

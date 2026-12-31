@@ -584,7 +584,9 @@ export const useApp = create<AppState>()((set, get) => {
         if (layers.stars && document.documentElement.dataset.theme === 'night') void bitmapsSettled().then(() => warmBitmap('/data/milkyway.webp')).catch(() => {});
         set({ atlas, error: null, location: approximateLocation(atlas), country: offeredCountry(atlas, get().country) });
       } catch (e) {
-        set({ error: e instanceof Error ? e.message : t('No se pudo cargar el mapa.') });
+        // El motivo (en el idioma del navegador, o en ninguno), a la consola: en pantalla, un texto traducido.
+        console.error(e);
+        set({ error: t('Comprueba la conexión y vuelve a intentarlo.') });
       }
     },
 
@@ -607,8 +609,9 @@ export const useApp = create<AppState>()((set, get) => {
         return true;
       } catch (e) {
         if (get().pendingMap !== request) return false;
+        console.error(e);
         // Sin el atlas nuevo (p. ej. sin conexión) no hay mapa que enseñar: «Reintentar» recarga el anterior.
-        set({ atlas: null, pendingMap: null, error: e instanceof Error ? e.message : t('No se pudo cargar el mapa.') });
+        set({ atlas: null, pendingMap: null, error: t('Comprueba la conexión y vuelve a intentarlo.') });
         return false;
       }
     },

@@ -32,6 +32,8 @@ function preloadCritical(): Plugin {
         const tags = [
           ...[...wanted].filter((file) => !html.includes(file)).map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
           '<link rel="preload" as="fetch" crossorigin="anonymous" href="/data/atlas.json" />',
+          // el diccionario (y, en euskera y gallego, los nombres propios): sin ellos no se pinta nada
+          ...chunks.filter((chunk) => lang && chunk.name === lang).map((chunk) => `<link rel="modulepreload" crossorigin href="/${chunk.fileName}" />`),
           ...(lang ? [`<link rel="preload" as="fetch" crossorigin="anonymous" href="/data/names.${lang}.json" />`] : []),
           ...Object.keys(bundle)
             .filter((file) => FONTS.test(file))

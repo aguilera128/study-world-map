@@ -87,7 +87,7 @@ function SyncCard() {
             <button type="button" className="btn btn-ghost min-h-10 px-3 text-sm" onClick={leaveSync}>
               {t('Dejar de sincronizar')}
             </button>
-            <button type="button" disabled={busy} className="btn btn-ghost min-h-10 px-3 text-sm text-bad" onClick={() => void run(deleteRemote)}>
+            <button type="button" disabled={busy} className="btn btn-ghost min-h-10 px-3 text-sm text-bad-text" onClick={() => void run(deleteRemote)}>
               {t('Borrar lo guardado con este código')}
             </button>
           </div>
@@ -125,7 +125,7 @@ function SyncCard() {
         </>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-sm text-bad">
+        <p role="alert" className="mt-2 text-sm text-bad-text">
           {error}
         </p>
       )}
@@ -227,7 +227,7 @@ export function ProgressPanel() {
                   <span className="group-hover:hidden">
                     {summary.mastered} / {summary.total}
                   </span>
-                  <span className="hidden font-bold text-accent group-hover:inline">{t('Practicar →')}</span>
+                  <span className="hidden font-bold text-accent-text group-hover:inline">{t('Practicar →')}</span>
                 </span>
               </div>
               <LevelBar levels={summary.levels} total={summary.total} colors={colors} />
@@ -257,7 +257,7 @@ export function ProgressPanel() {
                   reset(atlas);
                   setConfirming(false);
                 }}
-                className="btn min-h-8 px-3 text-sm text-bad"
+                className="btn min-h-8 px-3 text-sm text-bad-text"
               >
                 {t('Sí, borrar')}
               </button>

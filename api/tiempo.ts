@@ -1,4 +1,4 @@
-import { isRainTime, isWeatherKind, RAIN_COLS, RAIN_ROWS, VALID_HEADER } from '../src/weather/format.ts';
+import { isExactQuery, isRecentRainTime, isWeatherKind, RAIN_COLS, RAIN_ROWS, VALID_HEADER } from '../src/weather/format.ts';
 import { fetchModel, rainTile, rainTime } from '../src/weather/model.ts';
 
 // El tiempo «de ahora» para las capas del mapa: temperatura, viento y nubes según el modelo GFS de
@@ -36,20 +36,22 @@ const tileIndex = (value: string | null, count: number): number | null => (value
 export default {
   async fetch(request: Request): Promise<Response> {
     if (request.method !== 'GET') return fail(405, 'Método no permitido.');
-    const params = new URL(request.url).searchParams;
+    const { search, searchParams: params } = new URL(request.url);
     const kind = params.get('capa');
     if (!isWeatherKind(kind)) return fail(400, 'Falta «capa»: modelo o lluvia.');
     try {
+      const time = params.get('t');
+      const tile = kind === 'lluvia' && time !== null;
+      if (!isExactQuery(search, tile ? { capa: kind, t: time, x: params.get('x'), y: params.get('y') } : { capa: kind })) return fail(400, 'Sobran o faltan parámetros.');
       if (kind === 'modelo') {
         const model = await fetchModel(Date.now());
         return png(model.png, FRESH, model.valid.toISOString());
       }
-      const time = params.get('t');
       if (time === null) return json({ valid: (await rainTime()).toISOString().replace('.000Z', 'Z') }, 200, FRESH);
       // Solo se piden a la NASA teselas que existen: esto no es un intermediario para cualquier dirección.
       const x = tileIndex(params.get('x'), RAIN_COLS);
       const y = tileIndex(params.get('y'), RAIN_ROWS);
-      if (!isRainTime(time) || x === null || y === null) return fail(400, 'Tesela de lluvia no válida.');
+      if (!isRecentRainTime(time, Date.now()) || x === null || y === null) return fail(400, 'Tesela de lluvia no válida.');
       return png(await rainTile(time, x, y), FIXED, time);
     } catch (e) {
       // El motivo va al registro de la función; a quien pregunta solo se le dice que no hay dato.

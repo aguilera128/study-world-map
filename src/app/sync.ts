@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { homeOf, lang, t } from '../i18n';
+import { SYNC_CODE } from '../game/progressData';
 import { useProgress } from './store';
 
 // Sincronización del progreso entre dispositivos con un código, sin cuentas (función api/sync.ts).
@@ -10,7 +11,6 @@ import { useProgress } from './store';
 // se pierde aunque se juegue en dos sitios a la vez. Sin conexión no pasa nada: se reintenta luego.
 
 const STORAGE_KEY = 'mapamundi:sync';
-const CODE = /^[A-Z0-9]{12}$/;
 const PUSH_DELAY = 4000;
 /** Por debajo de los 64 KiB que admite el navegador en las peticiones keepalive, con margen para otras en vuelo. */
 const KEEPALIVE_BYTES = 60_000;
@@ -29,7 +29,7 @@ export const useSync = create<SyncState>(() => ({ code: readCode(), status: 'off
 function readCode(): string | null {
   try {
     const code = localStorage.getItem(STORAGE_KEY);
-    return code && CODE.test(code) ? code : null;
+    return code && SYNC_CODE.test(code) ? code : null;
   } catch {
     return null;
   }
@@ -154,7 +154,7 @@ export async function createCode(): Promise<string | null> {
 /** Usa en este dispositivo un código creado en otro. Devuelve un mensaje de error, o null si va bien. */
 export async function joinCode(raw: string): Promise<string | null> {
   const code = cleanCode(raw);
-  if (!CODE.test(code)) return t('Ese código no es válido: son doce letras y cifras.');
+  if (!SYNC_CODE.test(code)) return t('Ese código no es válido: son doce letras y cifras.');
   try {
     const remote = await request('GET', undefined, code);
     if (remote.status === 404) return t('No hay ningún progreso guardado con ese código.');
@@ -208,7 +208,7 @@ export function initSync() {
       history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
     }
     const code = cleanCode(offered);
-    if (CODE.test(code) && code !== useSync.getState().code && window.confirm(t('¿Usar en este dispositivo el progreso guardado con el código {code}?', { code: formatCode(code) }))) {
+    if (SYNC_CODE.test(code) && code !== useSync.getState().code && window.confirm(t('¿Usar en este dispositivo el progreso guardado con el código {code}?', { code: formatCode(code) }))) {
       void joinCode(code);
     }
   }

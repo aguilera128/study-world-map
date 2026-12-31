@@ -21,6 +21,8 @@ const GIBS = 'https://gibs.earthdata.nasa.gov';
 const RAIN_LAYER = 'IMERG_Precipitation_Rate_30min';
 
 type Fetch = typeof fetch;
+/** Si la fuente se cuelga, no se la espera hasta agotar el tiempo de la función. */
+const patient: Fetch = (input, init) => fetch(input, { signal: AbortSignal.timeout(20_000), ...init });
 
 export interface WeatherImage {
   png: Uint8Array<ArrayBuffer>;
@@ -122,7 +124,7 @@ export function packModel(fields: Record<Field, Grid>): Uint8Array {
 }
 
 /** El modelo de ahora: la última pasada publicada, en el paso más cercano a `now`. */
-export async function fetchModel(now: number, get: Fetch = fetch): Promise<WeatherImage> {
+export async function fetchModel(now: number, get: Fetch = patient): Promise<WeatherImage> {
   for (const run of modelRuns(now)) {
     const url = modelUrl(run);
     const index = await get(`${url}.idx`);
@@ -143,7 +145,7 @@ export async function fetchModel(now: number, get: Fetch = fetch): Promise<Weath
 }
 
 /** De cuándo es la lluvia más reciente que tiene la NASA: lo dice la cabecera de una tesela pedida sin fecha. */
-export async function rainTime(get: Fetch = fetch): Promise<Date> {
+export async function rainTime(get: Fetch = patient): Promise<Date> {
   const probe = await get(`${GIBS}/wmts/epsg4326/best/${RAIN_LAYER}/default/default/2km/0/0/0.png`, { method: 'HEAD' });
   const time = probe.headers.get('layer-time-actual');
   if (!probe.ok || !time || !isRainTime(time)) throw new Error('La NASA no ha dicho de cuándo es la lluvia.');
@@ -155,7 +157,7 @@ export async function rainTime(get: Fetch = fetch): Promise<Date> {
  * El servicio que da el mundo en una sola imagen tarda de veinte segundos a dos minutos; las
  * teselas, tres décimas: por eso el mapa las pide una a una y las junta él.
  */
-export async function rainTile(time: string, x: number, y: number, get: Fetch = fetch): Promise<Uint8Array<ArrayBuffer>> {
+export async function rainTile(time: string, x: number, y: number, get: Fetch = patient): Promise<Uint8Array<ArrayBuffer>> {
   const tile = await get(`${GIBS}/wmts/epsg4326/best/${RAIN_LAYER}/default/${time}/2km/${RAIN_LEVEL}/${y}/${x}.png`);
   if (!tile.ok || !tile.headers.get('content-type')?.startsWith('image/png')) throw new Error(`La NASA no ha dado la tesela de lluvia (${tile.status}).`);
   return new Uint8Array(await tile.arrayBuffer());

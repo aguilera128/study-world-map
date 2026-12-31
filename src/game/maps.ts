@@ -45,7 +45,7 @@ export interface MapText {
   type: string;
   /** Forma de responder a las capitales buscando en el mapa de quién es. */
   findOwner: string;
-  /** «Es {country}, en {region}.» */
+  /** «Es {country} ({region}).» */
   solution: string;
   /** Título y resumen de los retos que no se llaman o no se explican igual que en el mundo. */
   modes: Partial<Record<ModeId, { title?: string; summary?: string }>>;
@@ -357,7 +357,7 @@ const WORLD_AND_PHYSICAL: Record<Exclude<MapId, CountryMapId>, MapDef> = {
       tap: t('Toca el país en el mapa'),
       type: t('Escribe el país…'),
       findOwner: t('Buscando el país'),
-      solution: t('Es {country}, en {region}.'),
+      solution: tc('mundo', 'Es {country} ({region}).'),
       modes: {},
     },
   },

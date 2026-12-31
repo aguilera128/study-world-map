@@ -391,14 +391,24 @@ En cada hallazgo, «minutos» u «horas» es una estimación del trabajo.
 
 ## Hallazgos de noviembre
 
-De los 96 de `auditoria-completa-2026-11-14.md`, 17 están arreglados, 2 a medias (A40 y A77) y 77 pendientes. De los pendientes, estos 30 merecen la pena; el detalle está en aquel informe:
+De los 96 de `auditoria-completa-2026-11-14.md`, 17 estaban arreglados, 2 a medias (A40 y A77) y 77 pendientes. De los pendientes, 30 merecían la pena; el detalle está en aquel informe.
 
-- **Juego:** A21 (Indonesia y Mónaco, banderas iguales, solo vale una), A23 (Praga se pregunta dos veces), A24 (la pista pierde los espacios), A25 (Habitantes no puede llegar al 100 %), A26 («Avana» no vale en italiano), A47 («La Haya» cuenta como fallo), A48 (alias de capitales que faltan en inglés, francés e italiano) y A80 (un 4,97 se enseña como «5» en rojo).
-- **Datos:** A44 (la superficie de Serbia incluye Kosovo), A45 (el Vaticano sale sin superficie), A46 (altitudes de Stanley y Everest, «Cero Raya») y A81 (la regla de escala se queda corta en latitudes altas del mapa plano).
-- **Interfaz y accesibilidad:** A32 (la pregunta no se anuncia al lector de pantalla), A35 (tarjeta y respuestas se pisan 27 px en horizontal), A38 (contraste de «bien» y «con ayuda»), A64 (color de fondo del manifiesto), A71 (ficha de satélite fuera de la pantalla) y A79 (banderas de Reunión y Gibraltar con 404).
-- **Textos:** A51 (encabezados de zona en italiano, alemán y euskera), A52 («Es Cuba, en Caribe.»), A54 (errores sin traducir) y A55 («¿…?» en todos los idiomas).
-- **Rendimiento y carga:** A27 (tras tocar el globo de la portada sigue a 60 dibujos por segundo; es distinto de B16), A28 (si falla el hilo de la malla, no hay mapa) y A61 (precargar el diccionario).
-- **Servidor, privacidad y proceso:** A11 (parámetros de más saltan la caché de `/api/tiempo` y `/api/satelites`), A13 (aviso a menores en el ranking), A73 (Vercel despliega sin pasar las pruebas), A74 (código mal escrito que se enseña como fallo de conexión) y A78 (`db-init.mjs` borra apodos «Prueba …»).
+**Arreglados el 31-dic-2026, los 12 de juego y de datos:** A21, A23, A24, A25, A26, A44, A45, A46, A47, A48, A80 y A81. Además:
+
+- Con A26 se quitan también los artículos «o» y «a» del gallego y el portugués: «Habana» fallaba para «A Habana».
+- Con A48 valen en los diez idiomas Cotonou (Benín) y Melekeok (Palaos), que solo valían en algunos.
+- En el mapa de Croacia, Zagreb ya sale traducida en italiano y en chino, y Gospić en chino (**A49**), y «Panamá» deja de valer como errata de Manama.
+- Con A25 se descuentan también, en el reto de capitales de ocho países, las unidades que A23 deja de preguntar.
+- Serbia, 77.474 km² (CIA, *The World Factbook*, archivo de 2023, sin Kosovo). La Oficina de Estadística de Serbia publica otro total (88.499 km² con Kosovo y 10.910 km² de Kosovo), que daría 77.589.
+
+**Arreglados el mismo día, los otros 18:**
+
+- **Interfaz y accesibilidad:** A32, A35, A38, A64, A71 y A79. Con lector de pantalla se oyen la pregunta, lo fallado, los intentos que quedan y la solución. En un móvil en horizontal las respuestas van en una fila: sin solapes a 844×390 y a 667×340.
+- **Textos:** A51, A52, A54 y A55.
+- **Rendimiento y carga:** A27 (en pausa, la portada pasa de 60 a unos 9 dibujos por segundo, y el giro se reanuda solo), A28 y A61. En el tema claro, un toque en el mar podía parar el giro para siempre: arreglado también.
+- **Servidor y privacidad:** A11, A13, A74 y A78. `db-init.mjs --probar` no se ha vuelto a ejecutar: habla con la base real.
+
+**A73**, también el 31-dic-2026: Vercel no pasa el dominio a un despliegue nuevo hasta que la CI de GitHub termina bien (*Deployment Check* en el panel). No alarga la compilación. Por ver en el primer despliegue. Con esto no queda ninguno de los 30.
 
 ## Comprobado y sin problemas
 

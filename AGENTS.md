@@ -208,6 +208,10 @@ repositorio: se descargan a una carpeta temporal cuando hay que regenerar.
   `vercel firewall rules list` y se cambia con la CLI o en el panel; no hace falta redesplegar.
   No limitar GET ni PUT: un aula entera sale por la misma IP. Y nunca usar «Challenge» ni una
   respuesta 404: con un 404 la aplicación borra el código guardado (`src/app/sync.ts`).
+- El dominio no pasa a un despliegue nuevo hasta que la CI de GitHub termina bien: es un *Deployment Check* de
+  Vercel que **no está en el repositorio** y espera al trabajo `check` de `ci.yml`. Si se le cambia el nombre, hay
+  que cambiarlo también allí, o los despliegues se quedarán esperando. Se ve con `vercel project checks`; en un
+  apuro, *Force Promote* en el panel lo salta.
 - `vercel.json` manda una política de contenido (cabecera `Content-Security-Policy`): solo se carga
   lo propio, el Blob de las teselas y Google Tag Manager. Consecuencias al tocar las páginas:
   - Nada de `onclick` ni otros atributos con código: se escucha desde un `.js` (así abre el aviso de
@@ -239,7 +243,7 @@ repositorio: se descargan a una carpeta temporal cuando hay que regenerar.
 - `node scripts/ranking.mjs` enseña lo publicado y borra una entrada (`--borrar <id>`): es la
   moderación de apodos.
 - `node scripts/db-init.mjs --probar` pasa las dos funciones por un ciclo completo contra la base
-  real y borra las filas de prueba.
+  real y borra las filas de prueba. El ranking solo lo prueba si la categoría que usa está vacía.
 - **Si cambia lo que la aplicación guarda o envía, hay que cambiar los textos legales** (el original,
   `scripts/data/legales/es.mjs`, y sus nueve traducciones, que tienen la misma estructura) y la
   fecha de revisión de `scripts/data/sitio.mjs`. Los textos legales son los de studyworldmap.com: quien
@@ -249,7 +253,8 @@ repositorio: se descargan a una carpeta temporal cuando hay que regenerar.
   terceros desde el navegador: preguntan a `/api/tiempo`, y es la función la que habla con la NOAA
   y la NASA y guarda la respuesta media hora en la red de Vercel. Así no hay que abrir la política
   de contenido ni sale de aquí la IP de nadie. La función solo deja pedir a la NASA teselas que
-  existen (no es un intermediario para cualquier dirección). El servicio de la NASA que da el mundo
+  existen (no es un intermediario para cualquier dirección). Esta y la de satélites solo aceptan la consulta escrita
+  justo como la manda la aplicación (otra forma se saltaría la caché): si cambia en un lado, cambia en el otro. El servicio de la NASA que da el mundo
   en una sola imagen tarda de veinte segundos a dos minutos: por eso se piden teselas. En
   desarrollo la sirve Vite (`devWeather` en `vite.config.ts`). Lo que comparten la función y la
   aplicación está en `src/weather/format.ts`, que no puede importar nada que se ejecute; lo que

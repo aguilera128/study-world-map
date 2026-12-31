@@ -96,7 +96,7 @@ export function SyncOffer({ style }: { style?: CSSProperties }) {
               {t('Ahora no')}
             </button>
           </div>
-          {error && <p className="mt-2 text-sm font-semibold text-bad">{error}</p>}
+          {error && <p className="mt-2 text-sm font-semibold text-bad-text">{error}</p>}
         </>
       )}
     </section>

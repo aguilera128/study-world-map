@@ -39,8 +39,10 @@ async function fetchGroup(group: string): Promise<SatRow[]> {
 export default {
   async fetch(request: Request): Promise<Response> {
     if (request.method !== 'GET') return fail(405, 'Método no permitido.');
-    const group = new URL(request.url).searchParams.get('grupo');
-    if (!isSatGroup(group)) return fail(400, 'Falta «grupo»: estaciones, navegacion, meteorologicos o starlink.');
+    const { search, searchParams } = new URL(request.url);
+    const group = searchParams.get('grupo');
+    // (la misma consulta escrita de otra forma se saltaría lo guardado y volvería a preguntar a CelesTrak)
+    if (!isSatGroup(group) || search !== `?grupo=${group}`) return fail(400, 'Falta «grupo»: estaciones, navegacion, meteorologicos o starlink.');
     if (Date.now() < pausedUntil) return fail(502, 'No se han podido obtener los satélites.');
     try {
       const fetched = new Date().toISOString().replace(/\.\d+Z$/, 'Z');

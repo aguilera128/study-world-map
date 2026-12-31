@@ -68,7 +68,7 @@ describe('varias pestañas', () => {
 });
 
 describe('sincronización y pestañas', () => {
-  const [OLD, NEW] = ['ABCDEFGHJKMN', 'PQRSTUVWXYZ2'];
+  const [OLD, NEW] = ['ABCDEFGHJKMN', 'PQRSTWXYZ234'];
   /** Lo guardado con cada código, y las peticiones hechas. */
   let server: Record<string, { progress: object } | undefined>;
   let calls: string[];

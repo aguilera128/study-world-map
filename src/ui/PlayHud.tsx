@@ -9,6 +9,7 @@ import type { Country } from '../atlas/types';
 import { climateText } from '../game/climate';
 import { inputOf, MAX_ATTEMPTS, modeDef, type GameConfig } from '../game/config';
 import type { Outcome } from '../game/progress';
+import type { MapText } from '../game/maps';
 import { currentQuestion, isRightOption, type Question, type Session } from '../game/session';
 import { hint } from '../game/text';
 import { MODE_ICONS } from './modeIcons';
@@ -21,73 +22,64 @@ import { tx } from '../i18n/tx';
 /** Dos pulsaciones más seguidas que esto son un doble clic, no dos decisiones. */
 const DOUBLE_CLICK_MS = 400;
 
+/** En un móvil en horizontal, las respuestas en una sola fila: en dos taparían la pregunta y el mapa. */
+const SHORT_ROW = '[@media(max-height:30rem)_and_(min-width:40rem)]:grid-flow-col [@media(max-height:30rem)_and_(min-width:40rem)]:auto-cols-fr [@media(max-height:30rem)_and_(min-width:40rem)]:grid-cols-none!';
+
 const STAMP: Record<Outcome, { text: string; className: string }> = {
-  first: { text: t('¡Bien!'), className: 'text-ok' },
-  later: { text: t('Con ayuda'), className: 'text-help' },
-  failed: { text: t('A repasar'), className: 'text-bad' },
+  first: { text: t('¡Bien!'), className: 'text-ok-text' },
+  later: { text: t('Con ayuda'), className: 'text-help-text' },
+  failed: { text: t('A repasar'), className: 'text-bad-text' },
 };
+
+/** El rótulo de cada pregunta y, si se puede decir en palabras, el dato que se da como pista. */
+function promptOf(config: GameConfig, country: Country, text: MapText): { label: string; clue: string | null } {
+  switch (config.mode) {
+    case 'locate':
+      return { label: t('Busca en el mapa'), clue: country.name };
+    case 'continent':
+      return { label: t('¿En qué continente está?'), clue: country.name };
+    case 'region':
+      return { label: text.askRegion, clue: country.name };
+    case 'climate':
+      return { label: t('¿Qué clima tiene?'), clue: country.name };
+    case 'inhabitants':
+      return { label: t('¿Cuál de estos países tiene más habitantes?'), clue: null };
+    case 'population':
+      return { label: t('¿Su población es alta, media o baja?'), clue: country.name };
+    case 'coords':
+      // Las coordenadas son las del punto interior del país que se usa para rotularlo.
+      return { label: t('¿Qué país hay en estas coordenadas?'), clue: formatCoords(country.anchor[0], country.anchor[1]) };
+    case 'name':
+      return { label: text.askName, clue: null };
+    case 'capital':
+      return inputOf(config.answer) === 'map' ? { label: text.askCapitalOwner, clue: country.capital! } : { label: t('¿Cuál es su capital?'), clue: country.name };
+    case 'flag':
+      return { label: t('¿De qué país es esta bandera?'), clue: null };
+  }
+}
 
 /** Lo que se pregunta: un rótulo pequeño y, en grande, el dato que se da como pista. */
 function Prompt({ config, country, resolved }: { config: GameConfig; country: Country; resolved: boolean }) {
   const { text } = useMapDef();
-  const byMap = inputOf(config.answer) === 'map';
-  let label: string;
-  let main: ReactNode;
-  switch (config.mode) {
-    case 'locate':
-      label = t('Busca en el mapa');
-      main = country.name;
-      break;
-    case 'continent':
-      label = t('¿En qué continente está?');
-      main = country.name;
-      break;
-    case 'region':
-      label = text.askRegion;
-      main = country.name;
-      break;
-    case 'climate':
-      label = t('¿Qué clima tiene?');
-      main = country.name;
-      break;
-    case 'inhabitants':
-      label = t('¿Cuál de estos países tiene más habitantes?');
-      main = resolved ? country.name : <span className="text-ink-faint">¿…?</span>;
-      break;
-    case 'population':
-      label = t('¿Su población es alta, media o baja?');
-      main = country.name;
-      break;
-    case 'coords':
-      // Las coordenadas son las del punto interior del país que se usa para rotularlo.
-      label = t('¿Qué país hay en estas coordenadas?');
-      main = (
-        <span className="flex flex-wrap items-baseline gap-x-4">
-          <span className="tabular">{formatCoords(country.anchor[0], country.anchor[1])}</span>
-          {resolved && <span>{country.name}</span>}
-        </span>
-      );
-      break;
-    case 'name':
-      label = text.askName;
-      main = resolved ? country.name : <span className="text-ink-faint">¿…?</span>;
-      break;
-    case 'capital':
-      label = byMap ? text.askCapitalOwner : t('¿Cuál es su capital?');
-      main = byMap ? country.capital : country.name;
-      break;
-    case 'flag':
-      label = t('¿De qué país es esta bandera?');
-      main = (
-        <span className="flex items-center gap-4">
-          <Flag a2={country.a2} height={66} className="rounded-md" />
-          {resolved && <span>{country.name}</span>}
-        </span>
-      );
-      break;
+  const { label, clue } = promptOf(config, country, text);
+  let main: ReactNode = clue ?? (resolved ? country.name : <span className="text-ink-faint">{t('¿…?')}</span>);
+  if (config.mode === 'coords') {
+    main = (
+      <span className="flex flex-wrap items-baseline gap-x-4">
+        <span className="tabular">{clue}</span>
+        {resolved && <span>{country.name}</span>}
+      </span>
+    );
+  } else if (config.mode === 'flag') {
+    main = (
+      <span className="flex items-center gap-4">
+        <Flag a2={country.a2} height={66} className="rounded-md [@media(max-height:30rem)]:h-11! [@media(max-height:30rem)]:w-[3.67rem]!" />
+        {resolved && <span>{country.name}</span>}
+      </span>
+    );
   }
   return (
-    <div className="mt-2.5">
+    <div className="mt-2.5 [@media(max-height:30rem)]:mt-1">
       <p className="text-sm font-semibold text-ink-soft">{label}</p>
       <AnimatePresence mode="wait" initial={false}>
         <m.p
@@ -96,7 +88,7 @@ function Prompt({ config, country, resolved }: { config: GameConfig; country: Co
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="display mt-0.5 text-[1.75rem] wide:text-[2.25rem]"
+          className="display mt-0.5 text-[1.75rem] wide:text-[2.25rem] [@media(max-height:30rem)]:text-xl!"
         >
           {main}
         </m.p>
@@ -155,7 +147,7 @@ function Options({ session, question, country }: { session: Session; question: Q
   const answer = useApp((s) => s.answer);
   const resolved = session.status === 'resolved';
   return (
-    <div className={`grid gap-2 ${question.options.length > 4 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'}`}>
+    <div className={`grid gap-2 ${SHORT_ROW} ${question.options.length > 4 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'}`}>
       {question.options.map((option, i) => {
         const wrong = session.wrong.includes(option.id);
         const right = resolved && isRightOption(session.config, country, question, option);
@@ -165,11 +157,11 @@ function Options({ session, question, country }: { session: Session; question: Q
             type="button"
             disabled={resolved || wrong}
             onClick={() => answer({ kind: 'option', id: option.id })}
-            className={`tile flex min-h-13 items-center gap-2.5 px-3 py-2 text-left font-bold leading-tight disabled:opacity-100 ${
+            className={`tile flex min-h-13 items-center [@media(max-height:30rem)]:min-h-11 [@media(max-height:30rem)]:gap-1.5 [@media(max-height:30rem)]:text-sm gap-2.5 px-3 py-2 text-left font-bold leading-tight disabled:opacity-100 ${
               right
                 ? 'border-ok-tone! bg-ok-tone! text-on-tone!'
                 : wrong
-                  ? 'border-bad! bg-bad-soft! text-bad! line-through'
+                  ? 'border-bad! bg-bad-soft! text-bad-text! line-through'
                   : resolved
                     ? 'opacity-55!'
                     : ''
@@ -177,7 +169,7 @@ function Options({ session, question, country }: { session: Session; question: Q
           >
             <span
               aria-hidden="true"
-              className="tabular grid h-6 w-6 shrink-0 place-items-center rounded-md border border-current text-xs opacity-60"
+              className={`tabular grid h-6 w-6 shrink-0 place-items-center rounded-md border border-current text-xs opacity-60 ${question.options.length > 4 ? '[@media(max-height:30rem)]:hidden' : ''}`}
             >
               {right ? <Icon name="check" size={14} /> : wrong ? <Icon name="close" size={14} /> : i + 1}
             </span>
@@ -234,9 +226,9 @@ function TypeAnswer({ session, country }: { session: Session; country: Country }
           autoCapitalize="words"
           spellCheck={false}
           enterKeyHint="done"
-          className="min-h-13 w-full min-w-0 rounded-[10px] border border-rule-strong bg-surface px-4 text-lg font-bold outline-none placeholder:font-normal placeholder:text-ink-faint focus:border-ink disabled:text-ink-soft"
+          className="min-h-13 [@media(max-height:30rem)]:min-h-11 w-full min-w-0 rounded-[10px] border border-rule-strong bg-surface px-4 text-lg font-bold outline-none placeholder:font-normal placeholder:text-ink-faint focus:border-ink disabled:text-ink-soft"
         />
-        <button type="submit" disabled={resolved || !text.trim()} className="btn btn-primary min-h-13 shrink-0">
+        <button type="submit" disabled={resolved || !text.trim()} className="btn btn-primary min-h-13 shrink-0 [@media(max-height:30rem)]:min-h-11">
           {t('Comprobar')}
         </button>
       </div>
@@ -244,6 +236,45 @@ function TypeAnswer({ session, country }: { session: Session; country: Country }
         {t('Pista')}: <span className="tabular font-bold tracking-[0.12em] text-ink">{hint(expected, Math.max(1, wrongCount))}</span>
       </p>
     </form>
+  );
+}
+
+/**
+ * Lo que oye quien juega con lector de pantalla: la pregunta, qué se ha fallado y cuántos intentos quedan,
+ * y la solución. Va aparte del marcador, que cambia por trozos y se leería a medias.
+ */
+function Announcer({ atlas, session, question, position }: { atlas: Atlas; session: Session; question: Question; position: number }) {
+  const { text } = useMapDef();
+  // Una región viva solo se lee cuando cambia: empieza vacía para que se oiga también la primera pregunta.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), 300);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const { config, wrong } = session;
+  const country = atlas.countries[question.country];
+  let message: ReactNode;
+  // (por el resultado y no por el estado: al terminar, el marcador tarda un momento en irse con la última pregunta)
+  if (session.outcome) {
+    message = (
+      <>
+        {STAMP[session.outcome].text.replace(/([^!！])$/, '$1.')} <Solution atlas={atlas} config={config} country={country} />
+      </>
+    );
+  } else if (wrong.length) {
+    // (escribiendo no se guarda lo fallado: ya lo sabe quien lo ha escrito)
+    const id = wrong.at(-1)!;
+    const picked = question.options.find((o) => o.id === id)?.label ?? (id ? atlas.countries[atlas.indexOf(id)]?.name : '');
+    const left = t('Intentos: te quedan {n}', { n: MAX_ATTEMPTS[inputOf(config.answer)] - wrong.length });
+    message = `${picked ? `${picked}: ` : ''}${t('Casi… prueba otra vez')}. ${left}`;
+  } else {
+    const { label, clue } = promptOf(config, country, text);
+    message = `${position} / ${session.total}. ${label}${clue ? ` ${clue}` : ''}`;
+  }
+  return (
+    <p className="sr-only" aria-live="polite" aria-atomic="true">
+      {ready && message}
+    </p>
   );
 }
 
@@ -311,15 +342,16 @@ export function PlayHud() {
 
   return (
     <>
+      <Announcer atlas={atlas} session={session} question={question} position={position} />
       <m.div
         ref={topRef}
         initial={{ opacity: 0, y: -24 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -24 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed left-1/2 top-16 z-30 w-[min(38rem,calc(100vw-1.5rem))] -translate-x-1/2 min-[80rem]:top-5"
+        className="fixed left-1/2 top-16 z-30 w-[min(38rem,calc(100vw-1.5rem))] -translate-x-1/2 min-[80rem]:top-5 max-[80rem]:[@media(max-height:30rem)]:top-14 [@media(max-height:30rem)_and_(min-width:30rem)]:w-[min(38rem,calc(100vw-8rem))]"
       >
-        <div className="cartouche overflow-hidden px-5 pb-4 pt-3.5">
+        <div className="cartouche overflow-hidden px-5 pb-4 pt-3.5 [@media(max-height:30rem)]:pb-2.5 [@media(max-height:30rem)]:pt-2">
           <div className="flex min-h-7 items-center justify-between gap-3">
             {quitting ? (
               <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
@@ -340,7 +372,7 @@ export function PlayHud() {
                   <span className="truncate">
                     {mode.title} · {session.scopeLabel}
                   </span>
-                  {question.review && <span className="rounded bg-help-soft px-1.5 py-0.5 text-help">{t('Repaso')}</span>}
+                  {question.review && <span className="rounded bg-help-soft px-1.5 py-0.5 text-help-text">{t('Repaso')}</span>}
                 </span>
                 <span className="flex shrink-0 items-center gap-3">
                   <span className="label tabular">
@@ -362,8 +394,8 @@ export function PlayHud() {
 
           <Prompt config={session.config} country={country} resolved={resolved} />
 
-          <div className="mt-3 flex items-center justify-between gap-4 text-sm text-ink-soft">
-            <span className="min-w-0" aria-live="polite">
+          <div className="mt-3 flex items-center justify-between gap-4 text-sm text-ink-soft [@media(max-height:30rem)]:mt-1.5">
+            <span className="min-w-0">
               {resolved ? (
                 <Solution atlas={atlas} config={session.config} country={country} />
               ) : (
@@ -382,7 +414,7 @@ export function PlayHud() {
             </span>
             <span className="tabular flex shrink-0 items-center gap-3 font-semibold">
               {session.streak >= 2 && (
-                <span className="flex items-center gap-1 text-accent" title={t('Aciertos seguidos a la primera')}>
+                <span className="flex items-center gap-1 text-accent-text" title={t('Aciertos seguidos a la primera')}>
                   <Icon name="flame" size={16} />
                   {session.streak}
                 </span>
@@ -419,13 +451,13 @@ export function PlayHud() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 24 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed bottom-4 left-1/2 z-30 flex w-[min(38rem,calc(100vw-1.5rem))] -translate-x-1/2 flex-col gap-2 wide:bottom-9"
+        className={`fixed bottom-4 left-1/2 z-30 flex w-[min(38rem,calc(100vw-1.5rem))] -translate-x-1/2 flex-col gap-2 wide:bottom-9 [@media(max-height:30rem)]:bottom-2! ${input === 'map' ? '' : '[@media(max-height:30rem)_and_(min-width:40rem)]:w-[min(56rem,calc(100vw-1.5rem))]'}`}
       >
         {input === 'choice' && <Options session={session} question={question} country={country} />}
         {input === 'type' && <TypeAnswer session={session} country={country} />}
 
         {/* Altura fija: lo que aparece y desaparece aquí no debe mover el encuadre del mapa. */}
-        <div className="flex min-h-12 items-center justify-center gap-3">
+        <div className="flex min-h-12 items-center justify-center gap-3 [@media(max-height:30rem)]:min-h-10">
           {/* (con `key`, dos botones distintos: si no, React aprovecha el mismo y el foco no pasa a «Siguiente») */}
           {failed ? (
             <button
@@ -439,7 +471,7 @@ export function PlayHud() {
                 if (input === 'map') document.querySelector<HTMLElement>('.map-canvas')?.focus({ preventScroll: true });
               }}
               autoFocus
-              className="btn btn-primary min-h-12 px-6"
+              className="btn btn-primary min-h-12 px-6 [@media(max-height:30rem)]:min-h-10"
             >
               {t('Siguiente')}
               <Icon name="arrow" size={18} />

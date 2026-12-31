@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatCoords } from '../app/format';
 import { useSatCatalog, useStations, type SatCard, type StationId } from '../app/satellites';
 import type { MapEngine } from '../engine/MapEngine';
 import { SAT_COLORS, type SatGroup } from '../satellites/format';
 import { iconSvg } from '../satellites/icons';
 import { LOCALE, t } from '../i18n';
-import { SkyCard, Tracked } from './RealTime';
+import { placeCard, SkyCard, Tracked } from './RealTime';
 
 const NAMES: Record<StationId, string> = {
   iss: t('Estación Espacial Internacional'),
@@ -111,6 +111,15 @@ export function SatelliteCard({ engine, canvas }: { engine: MapEngine; canvas: H
   }, [catalog, focus]);
 
   const card = focus >= 0 ? catalog?.card(focus, new Date()) : null;
+  // La ficha está siempre a la vista: se recoloca con cada dibujo del mapa, por si el satélite llega a un borde.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const open = !!card;
+  useEffect(() => {
+    if (!open) return;
+    const place = () => cardRef.current && placeCard(cardRef.current);
+    place();
+    return engine.on('view', place);
+  }, [engine, open, focus]);
   return (
     <>
       <span role="status" className="sr-only">
@@ -118,7 +127,7 @@ export function SatelliteCard({ engine, canvas }: { engine: MapEngine; canvas: H
       </span>
       {card && (
         <Tracked engine={engine} lon={card.at.lon} lat={card.at.lat} alt={card.at.alt}>
-          <div className="sat-card relative h-5 w-5" aria-hidden="true">
+          <div ref={cardRef} className="sat-card relative h-5 w-5" aria-hidden="true">
             <SkyCard title={card.name} rows={rowsOf(card)} />
           </div>
         </Tracked>

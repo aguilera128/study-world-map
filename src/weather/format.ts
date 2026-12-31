@@ -52,6 +52,25 @@ export const RAIN_HEIGHT = 1280;
 /** La hora de un dato de lluvia, como la escribe la NASA: «2026-11-12T13:30:00Z». */
 export const isRainTime = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(value) && !Number.isNaN(Date.parse(value));
 
+/**
+ * ¿Es una hora de lluvia que se pueda pedir? Los datos son de cada media hora, y aquí solo se enseña el último:
+ * sin este límite, cada segundo de cada año sería una petición nueva a la NASA.
+ */
+export const isRecentRainTime = (value: unknown, now: number): value is string => {
+  if (!isRainTime(value)) return false;
+  const time = Date.parse(value);
+  return time % 1_800_000 === 0 && time <= now && now - time <= 4 * 86_400_000;
+};
+
+/**
+ * ¿Es la consulta justo la que manda la aplicación (`?capa=lluvia&t=…`), con sus parámetros en ese orden? Cada
+ * forma distinta de escribir lo mismo sería otra copia en la caché de Vercel y otra pregunta a la fuente.
+ */
+export const isExactQuery = (search: string, query: Record<string, string | null>): boolean => {
+  const write = (encode: (text: string) => string) => `?${Object.entries(query).map(([key, value]) => `${key}=${encode(value ?? '')}`).join('&')}`;
+  return search === write(encodeURIComponent) || search === write(String);
+};
+
 /** Qué se puede pedir a /api/tiempo. */
 export type WeatherKind = 'modelo' | 'lluvia';
 export const isWeatherKind = (value: unknown): value is WeatherKind => value === 'modelo' || value === 'lluvia';

@@ -43,6 +43,18 @@ for (const [name, theme] of Object.entries(THEMES)) {
   });
 }
 
+for (const [name, theme] of Object.entries(THEMES)) {
+  test(`los tonos usados como texto llegan a 4,5:1 sobre el papel, la superficie y su fondo suave (${name})`, () => {
+    for (const tone of ['ok', 'help', 'bad', 'accent']) {
+      const share = token(theme, `${tone}-text`).match(/(\d+)%, black/);
+      const text = rgb(token(theme, tone)).map((v) => (v * Number(share?.[1] ?? 100)) / 100);
+      for (const bg of ['paper', 'surface', ...(tone === 'accent' ? [] : [`${tone}-soft`])]) {
+        expect(ratio(text, rgb(token(theme, bg))), `${tone} sobre ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+}
+
 test('el botón principal llega a 4,5:1, también en las páginas estáticas', () => {
   const source = readFileSync('scripts/build-pages.mjs', 'utf8');
   const pages = source.match(/(?::root|\$\{root\}) \{[^}]+\}/g)!; // el claro y, en NIGHT, el oscuro

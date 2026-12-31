@@ -758,8 +758,7 @@ for (const lang of LANGS) {
   const T = PAGINAS[lang];
   const path = `${base(lang)}${T.ruta.juego}/`;
   const { continents } = worldIn(lang);
-  void continents;
-  const porZona = ZONAS.map((z) => ({ name: T.zonas[z.id], enlaces: RETOS.map((r) => [juegoPath(lang, r, z), T.juego.enlace(T.retos[r.id], T.zonas[z.id])]) }));
+  const porZona = ZONAS.map((z) => ({ name: continents[z.id], enlaces: RETOS.map((r) => [juegoPath(lang, r, z), T.juego.enlace(T.retos[r.id], T.zonas[z.id])]) }));
   const nav = (enlaces) => `    <nav class="toc">${enlaces.map(([href, text]) => `<a href="${href}">${esc(text)}</a>`).join(' ')}</nav>`;
   const titulo = T.paises.juegosAria;
   write(

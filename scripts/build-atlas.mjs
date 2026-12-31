@@ -18,7 +18,7 @@
 //
 // Uso:  node scripts/build-atlas.mjs [--audit]
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -598,6 +598,9 @@ for (const e of entidades) {
   copyFileSync(origen, join(dirBanderas, `${e.a2}.svg`));
   banderas++;
 }
+// En el ranking sale la del país desde el que se juega, que puede no estar en el atlas (Reunión, Gibraltar…).
+const todas = join(ROOT, 'node_modules', 'flag-icons', 'flags', '4x3');
+for (const f of readdirSync(todas)) if (/^[a-z]{2}\.svg$/.test(f) && !existsSync(join(dirBanderas, f))) copyFileSync(join(todas, f), join(dirBanderas, f));
 
 const json = JSON.stringify(atlas);
 writeFileSync(join(dirDatos, 'atlas.json'), json);

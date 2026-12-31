@@ -8,6 +8,9 @@ let worker: Worker | null = null;
 try {
   // El hilo se crea ya, al cargar este módulo: cuando llegue el atlas, su código estará descargado.
   if (typeof Worker !== 'undefined') worker = new Worker(new URL('./meshWorker.ts', import.meta.url), { type: 'module' });
+  // Si su código no llega a descargarse antes de que nadie le pida nada, el fallo se apunta aquí: si no, la
+  // petición esperaría para siempre y no habría mapa.
+  worker?.addEventListener('error', () => (worker = null));
 } catch {
   worker = null;
 }

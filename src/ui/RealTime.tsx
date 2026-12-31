@@ -111,26 +111,27 @@ export function SkyCard({ title, rows }: { title: string; rows: [string, string]
   );
 }
 
+/** Coloca la ficha de un marcador para que se vea entera: encima si no cabe debajo, y corrida a un lado junto a un borde. */
+export function placeCard(marker: HTMLElement) {
+  const card = marker.querySelector<HTMLElement>('.sky-tip');
+  if (!card) return;
+  const box = marker.getBoundingClientRect();
+  const [width, height, margin] = [card.offsetWidth, card.offsetHeight, 8];
+  const center = box.left + box.width / 2;
+  const up = box.bottom + 6 + height + margin > window.innerHeight && box.top - 6 - height > margin;
+  const shift = Math.max(margin + width / 2 - center, Math.min(0, window.innerWidth - margin - width / 2 - center));
+  marker.toggleAttribute('data-up', up);
+  marker.style.setProperty('--shift', `${Math.round(shift)}px`);
+}
+
 /**
  * Un astro sobre el mapa, con su ficha al pasar el cursor. La ficha sale debajo y centrada; si el
  * astro está junto a un borde de la pantalla, se pone encima o se corre a un lado para verse entera.
  */
 function SkyMarker({ label, children }: { label: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const place = () => {
-    const marker = ref.current;
-    const card = marker?.querySelector<HTMLElement>('.sky-tip');
-    if (!marker || !card) return;
-    const box = marker.getBoundingClientRect();
-    const [width, height, margin] = [card.offsetWidth, card.offsetHeight, 8];
-    const center = box.left + box.width / 2;
-    const up = box.bottom + 6 + height + margin > window.innerHeight && box.top - 6 - height > margin;
-    const shift = Math.max(margin + width / 2 - center, Math.min(0, window.innerWidth - margin - width / 2 - center));
-    marker.toggleAttribute('data-up', up);
-    marker.style.setProperty('--shift', `${Math.round(shift)}px`);
-  };
   return (
-    <div ref={ref} className="sky-marker" role="img" aria-label={label} onPointerEnter={place}>
+    <div ref={ref} className="sky-marker" role="img" aria-label={label} onPointerEnter={() => ref.current && placeCard(ref.current)}>
       {children}
     </div>
   );

@@ -80,7 +80,7 @@ export function ResultsPanel() {
 
       <div className="mt-5 flex items-center gap-5" style={order(1)}>
         <div
-          className={`stamp stamp-in flex-col gap-0! px-5! py-3! ${result.grade >= 5 ? 'text-ok' : 'text-bad'}`}
+          className={`stamp stamp-in flex-col gap-0! px-5! py-3! ${result.grade >= 5 ? 'text-ok-text' : 'text-bad-text'}`}
           style={{ '--tilt': '-5deg', animationDelay: '0.45s' } as CSSProperties}
         >
           <span className="tabular text-[3.25rem] leading-none tracking-normal">{formatGrade(result.grade)}</span>

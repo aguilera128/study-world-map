@@ -439,6 +439,7 @@ export class MapEngine {
   private inertia: { vx: number; vy: number } | null = null;
   private autoRotate = false;
   private idleUntil = 0;
+  private idleTimer = 0;
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private drag: { id: number; startX: number; startY: number; moved: boolean; coarse: boolean } | null = null;
   private pinch: { distance: number; x: number; y: number } | null = null;
@@ -2085,6 +2086,8 @@ export class MapEngine {
     if (!drag || drag.id !== e.pointerId) return;
     this.drag = null;
     this.canvas.style.cursor = '';
+    // Con el dedo puesto el giro de la portada no cuenta su pausa: este dibujo la pone en marcha.
+    this.invalidate();
     if (e.type === 'pointercancel') return;
     if (!drag.moved) {
       const hit = this.pick(p.x, p.y, drag.coarse);
@@ -2302,8 +2305,11 @@ export class MapEngine {
           this.hoveredAt = now;
           this.hoverAt(this.lastPointer.x, this.lastPointer.y);
         }
+        return true;
       }
-      return true;
+      // En pausa tras tocar el globo: no hay nada que mover. Un aviso reanuda el giro cuando toque.
+      clearTimeout(this.idleTimer);
+      this.idleTimer = window.setTimeout(() => this.invalidate(), this.idleUntil - now + 20);
     }
     return busy;
   }
@@ -2497,6 +2503,7 @@ export class MapEngine {
 
   dispose() {
     clearTimeout(this.seaTimer);
+    clearTimeout(this.idleTimer);
     clearTimeout(this.patchTimer);
     for (const overlay of this.overlays.values()) {
       overlay.labels?.dispose();

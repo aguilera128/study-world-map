@@ -1,5 +1,5 @@
 import { neon } from '@neondatabase/serverless';
-import { cleanSyncData } from '../src/game/progressData.ts';
+import { cleanSyncData, SYNC_ALPHABET, SYNC_CODE, SYNC_LENGTH } from '../src/game/progressData.ts';
 
 // Sincronización del progreso entre dispositivos, sin cuentas. Es la única función del proyecto.
 //
@@ -20,10 +20,6 @@ import { cleanSyncData } from '../src/game/progressData.ts';
 // Este fichero no hace nada al importarse (ver la regla de funciones de Vercel): la conexión se
 // abre dentro de cada petición.
 
-/** Sin letras ni cifras que se confundan al copiarlas a mano (0/O, 1/I/L, U/V). */
-const ALPHABET = 'ABCDEFGHJKMNPQRSTWXYZ23456789';
-const CODE_LENGTH = 12;
-const CODE = new RegExp(`^[${ALPHABET}]{${CODE_LENGTH}}$`);
 /** Un progreso completo (los tres mapas, todos los retos) ocupa bastante menos. */
 const MAX_BYTES = 300_000;
 const MAX_NEW_PER_HOUR = 400;
@@ -34,20 +30,20 @@ const json = (body: unknown, status = 200) =>
 const fail = (status: number, error: string) => json({ error }, status);
 
 function newCode(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH * 2));
+  const bytes = crypto.getRandomValues(new Uint8Array(SYNC_LENGTH * 2));
   let out = '';
   // Se descartan los valores que sesgarían el reparto entre las letras.
-  const limit = 256 - (256 % ALPHABET.length);
+  const limit = 256 - (256 % SYNC_ALPHABET.length);
   for (const byte of bytes) {
-    if (byte < limit && out.length < CODE_LENGTH) out += ALPHABET[byte % ALPHABET.length];
+    if (byte < limit && out.length < SYNC_LENGTH) out += SYNC_ALPHABET[byte % SYNC_ALPHABET.length];
   }
-  return out.length === CODE_LENGTH ? out : newCode();
+  return out.length === SYNC_LENGTH ? out : newCode();
 }
 
 /** Acepta el código como lo escribe una persona: con guiones, espacios o en minúsculas. */
 const cleanCode = (raw: unknown): string | null => {
   const code = String(raw ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return CODE.test(code) ? code : null;
+  return SYNC_CODE.test(code) ? code : null;
 };
 
 /** El progreso que llega: un objeto JSON de tamaño razonable (en bytes, no en caracteres). Lo que contiene lo limpia `cleanSyncData`. */

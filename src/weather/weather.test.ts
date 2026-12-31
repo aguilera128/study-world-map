@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { byteToTemp, byteToWind, cloudToByte, GRID_ROWS, GRID_WIDTH, isRainTime, isWeatherKind, TEMP_STOPS, tempToByte, windToByte } from './format';
+import { byteToTemp, byteToWind, cloudToByte, GRID_ROWS, GRID_WIDTH, isExactQuery, isRainTime, isRecentRainTime, isWeatherKind, TEMP_STOPS, tempToByte, windToByte } from './format';
 import { decodeGrib2, type Grid } from './grib2';
 import { encodePng, fieldRanges, modelRuns, modelUrl, packModel } from './model';
 
@@ -125,6 +125,18 @@ describe('lo que acepta la función', () => {
     expect(isRainTime('2026-11-12T13:30:00Z')).toBe(true);
     expect(isRainTime('2026-11-12T13:30:00.000Z')).toBe(false);
     expect(isRainTime('../../x')).toBe(false);
+    // Solo la de cada media hora de estos últimos días: lo demás sería una petición nueva a la NASA cada vez.
+    const now = Date.parse('2026-11-12T18:10:00Z');
+    expect(isRecentRainTime('2026-11-12T13:30:00Z', now)).toBe(true);
+    expect(isRecentRainTime('2026-11-12T13:30:01Z', now)).toBe(false);
+    expect(isRecentRainTime('2026-11-12T18:30:00Z', now)).toBe(false);
+    expect(isRecentRainTime('2026-11-01T13:30:00Z', now)).toBe(false);
+    // Y con la consulta escrita justo como la manda la aplicación (o con los dos puntos sin codificar).
+    const tile = { capa: 'lluvia', t: '2026-11-12T13:30:00Z', x: '1', y: '2' };
+    expect(isExactQuery('?capa=lluvia&t=2026-11-12T13%3A30%3A00Z&x=1&y=2', tile)).toBe(true);
+    expect(isExactQuery('?capa=lluvia&t=2026-11-12T13:30:00Z&x=1&y=2', tile)).toBe(true);
+    expect(isExactQuery('?capa=lluvia&x=1&y=2&t=2026-11-12T13:30:00Z', tile)).toBe(false);
+    for (const search of ['?capa=modelo&z=1', '?capa=modelo&&', '?capa=mod%65lo']) expect(isExactQuery(search, { capa: 'modelo' })).toBe(false);
     expect(isRainTime('2026-13-40T99:99:99Z')).toBe(false);
   });
 });

@@ -60,3 +60,8 @@ export function cleanSyncData(raw: unknown): SyncData {
       : null;
   return { progress: sanitizeProgress(saved.progress), bests, daily };
 }
+
+/** Códigos de sincronización: sin letras ni cifras que se confundan al copiarlas a mano (0/O, 1/I/L, U/V). */
+export const SYNC_ALPHABET = 'ABCDEFGHJKMNPQRSTWXYZ23456789';
+export const SYNC_LENGTH = 12;
+export const SYNC_CODE = new RegExp(`^[${SYNC_ALPHABET}]{${SYNC_LENGTH}}$`);

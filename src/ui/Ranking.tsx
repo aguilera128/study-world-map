@@ -116,16 +116,20 @@ export function Ranking({ category, result }: { category: string; result?: RankR
             </button>
           </div>
           <p className="mt-2 text-xs text-ink-soft">
-            {t('No pongas tu nombre, apellidos ni otros datos personales. Se publicará con tu nota, tu tiempo y la bandera del país desde el que te conectas.')}
+            {t('No pongas tu nombre, apellidos ni otros datos personales. Se publicará con tu nota, tu tiempo y la bandera del país desde el que te conectas.')}{' '}
+            {t('Si tienes menos de 14 años, pide permiso a un adulto antes de publicar.')}{' '}
+            <a href={t('/privacidad/')} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-ink">
+              {t('Privacidad')}
+            </a>
           </p>
         </form>
       )}
 
       <div aria-live="polite">
-        {notice === 'nick' && <p className="mt-2 text-sm font-semibold text-bad">{t('Ese apodo no vale. Usa de 2 a 16 letras o cifras, sin datos personales.')}</p>}
-        {notice === 'later' && <p className="mt-2 text-sm font-semibold text-bad">{t('No se ha podido publicar. Prueba más tarde.')}</p>}
+        {notice === 'nick' && <p className="mt-2 text-sm font-semibold text-bad-text">{t('Ese apodo no vale. Usa de 2 a 16 letras o cifras, sin datos personales.')}</p>}
+        {notice === 'later' && <p className="mt-2 text-sm font-semibold text-bad-text">{t('No se ha podido publicar. Prueba más tarde.')}</p>}
         {notice === 'kept' && <p className="mt-2 text-sm text-ink-soft">{t('Ese apodo ya tiene un resultado mejor en este ranking.')}</p>}
-        {notice === 'published' && <p className="mt-2 text-sm font-semibold text-ok">{t('Publicado. ¡Enhorabuena!')}</p>}
+        {notice === 'published' && <p className="mt-2 text-sm font-semibold text-ok-text">{t('Publicado. ¡Enhorabuena!')}</p>}
       </div>
       {result && top && top.length > 0 && !canPublish && !notice && (
         <p className="mt-2 text-sm text-ink-soft">{t('Tu resultado no entra entre los diez mejores.')}</p>
