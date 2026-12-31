@@ -35,6 +35,7 @@ const zh: Record<string, string> = {
   'Vista del mapa': '地图视图',
   'Globo 3D': '3D 地球仪',
   'Mapa 2D': '2D 地图',
+  'El dibujo a tinta usa el tema claro': '墨线绘图使用浅色主题',
   'Cambiar a tema claro': '切换到浅色主题',
   'Cambiar a tema oscuro': '切换到深色主题',
 

@@ -87,6 +87,7 @@
         var saved = JSON.parse(localStorage.getItem('mapamundi:ajustes') || '{}');
         var theme = (saved.state && saved.state.theme) || 'auto';
         if (theme === 'auto') theme = 'night'; // quien no ha elegido tema ve el de noche
+        if (saved.state && saved.state.layers && saved.state.layers.ink) theme = 'paper'; // el dibujo a tinta va en claro
         document.documentElement.dataset.theme = theme;
       } catch (e) {
         document.documentElement.dataset.theme = 'night';

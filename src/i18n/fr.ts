@@ -34,6 +34,7 @@ const fr: Record<string, string> = {
   'Vista del mapa': 'Vue de la carte',
   'Globo 3D': 'Globe 3D',
   'Mapa 2D': 'Carte 2D',
+  'El dibujo a tinta usa el tema claro': 'Le dessin à l’encre utilise le thème clair',
   'Cambiar a tema claro': 'Passer au thème clair',
   'Cambiar a tema oscuro': 'Passer au thème sombre',
 

@@ -233,7 +233,11 @@ export function PlanetButton({ labels }: { labels: string }) {
   const viewMode = useSettings((s) => s.viewMode);
   const setViewMode = useSettings((s) => s.setViewMode);
   const show = (view: 'interior' | 'atmosphere' | null) => {
-    if (view) setViewMode('globe');
+    if (view) {
+      setViewMode('globe');
+      // El motor pasa ya al globo, sin animación: si lo hiciera después, su vuelo anularía el de setPlanetView.
+      getEngine()?.setMode('globe', false);
+    }
     getEngine()?.setPlanetView(view);
     setOnGlobe(view);
     if (view) setOpen(false);

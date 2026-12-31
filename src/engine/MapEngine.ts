@@ -1014,8 +1014,14 @@ export class MapEngine {
    * Solo tiene sentido con el globo formado: quien lo llama pone antes la vista en 3D.
    */
   setPlanetView(view: 'interior' | 'atmosphere' | null) {
-    // Al dejar la atmósfera, la cámara vuelve a la altura que tenía antes de alejarse.
-    if (this.planetView === 'atmosphere' && view !== 'atmosphere' && this.heightBefore) this.flyTo({ h: this.heightBefore });
+    // El globo entero o, si ya se estaba más lejos, esa altura (sin contar lo que alejó la atmósfera).
+    const wholeGlobe = Math.max(this.heightBefore || this.rig.h, this.withTargetPadding(() => this.rig.globeMaxHeight()));
+    // Al dejar la atmósfera, la cámara vuelve a la altura que tenía antes de alejarse. Menos si ya va a
+    // encuadrar otra cosa (la primera pregunta de una partida): ese vuelo no se toca.
+    if (this.planetView === 'atmosphere' && view !== 'atmosphere' && this.heightBefore && !this.intent) {
+      const h = this.heightBefore;
+      this.flyTo({ h: this.mode === 'flat' ? this.withTargetPadding(() => this.rig.convertHeight(h, true)) : h });
+    }
     if (view === 'atmosphere' && this.planetView !== 'atmosphere') this.heightBefore = this.rig.h;
     else if (view !== 'atmosphere') this.heightBefore = 0;
     const already = this.planetView === view;
@@ -1072,10 +1078,10 @@ export class MapEngine {
     if (view === 'interior') {
       // De frente al gajo y un poco desde arriba, con el globo entero a la vista.
       const { x, y } = this.uniforms.uCutLon.value;
-      this.flyTo({ lon: (x + y) / 2, lat: 24 * DEG });
+      this.flyTo({ lon: (x + y) / 2, lat: 24 * DEG, h: wholeGlobe });
     }
     // Las capas de la atmósfera ocupan bastante más que el globo: se aleja la cámara para que quepan.
-    if (view === 'atmosphere' && !already) this.flyTo({ h: this.rig.h * 1.7 });
+    if (view === 'atmosphere' && !already) this.flyTo({ h: wholeGlobe * 1.7 });
     this.invalidate();
   }
 
@@ -2187,7 +2193,9 @@ export class MapEngine {
     // Con la nave del huevo de pascua a la vista se dibuja cada fotograma: está siempre en marcha.
     const flying = this.toon && !!this.toonShip?.object.visible && this.rig.morph > 0.999 && !this.reducedMotion && !this.weak;
     if (busyCamera || busyState || flying) {
-      this.raf = requestAnimationFrame(this.tick);
+      // Algo de este mismo fotograma puede haber pedido ya el siguiente (el país señalado al acabar un
+      // vuelo): pedir otro dejaría dos bucles dibujando a la vez.
+      if (!this.raf) this.raf = requestAnimationFrame(this.tick);
       this.lastFrame = now;
     } else if ((this.wavy || this.windy || !!this.sats?.points.visible || this.planetView === 'interior' || this.twinkling || this.citiesTwinkling) && !this.reducedMotion && !this.weak && !this.seaTimer) {
       // Con el mapa quieto, el agua se sigue moviendo a unos 10 fotogramas por segundo: basta para

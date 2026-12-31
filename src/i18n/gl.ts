@@ -34,6 +34,7 @@ const gl: Record<string, string> = {
   'Vista del mapa': 'Vista do mapa',
   'Globo 3D': 'Globo 3D',
   'Mapa 2D': 'Mapa 2D',
+  'El dibujo a tinta usa el tema claro': 'O debuxo a tinta usa o tema claro',
   'Cambiar a tema claro': 'Cambiar ao tema claro',
   'Cambiar a tema oscuro': 'Cambiar ao tema escuro',
 

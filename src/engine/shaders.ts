@@ -1151,6 +1151,8 @@ uniform float uTemp;
 uniform float uCloud;
 uniform float uRainAmt;
 uniform float uWind;
+uniform float uCut;
+uniform vec2 uCutLon;
 uniform vec3 uInk;        // tinta de las vetas del viento: oscura sobre papel, clara de noche
 uniform float uTime;
 uniform float uStreak;    // cuántas vetas caben en un radio (lo fija el motor según el zoom)
@@ -1186,6 +1188,11 @@ vec4 over(vec4 under, vec3 color, float alpha) {
 }
 
 void main() {
+  // dentro del gajo abierto tampoco hay tiempo: taparía las capas del interior
+  if (uCut > 0.5 && vGeo.y > 0.0) {
+    float lon = atan(vGeo.x, vGeo.z);
+    if (lon > uCutLon.x && lon < uCutLon.y) discard;
+  }
   vec4 acc = vec4(0.0);
   vec3 top = model(vLonLat, 0.0);
   if (uTemp > 0.0) {

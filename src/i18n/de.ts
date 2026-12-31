@@ -34,6 +34,7 @@ const de: Record<string, string> = {
   'Vista del mapa': 'Kartenansicht',
   'Globo 3D': '3D-Globus',
   'Mapa 2D': '2D-Karte',
+  'El dibujo a tinta usa el tema claro': 'Die Tuschezeichnung nutzt das helle Design',
   'Cambiar a tema claro': 'Zum hellen Design wechseln',
   'Cambiar a tema oscuro': 'Zum dunklen Design wechseln',
 

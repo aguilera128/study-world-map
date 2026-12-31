@@ -23,7 +23,8 @@ Tres reglas:
 ## Temas
 
 Dos temas con los mismos papeles: `paper` (claro) y `night` (oscuro). Quien no ha elegido ve el
-de noche. El botón del tema solo guarda claro u oscuro.
+de noche. El botón del tema solo guarda claro u oscuro. Con «Dibujo a tinta» la interfaz va siempre en
+claro, como el mapa, y el botón se desactiva.
 
 | Papel | `paper` | `night` | Uso |
 |---|---|---|---|

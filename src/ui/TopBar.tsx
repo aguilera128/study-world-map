@@ -146,12 +146,17 @@ export function TopBar() {
   const def = useMapDef();
   const tagline = atlas ? t(def.text.count, { n: atlas.quizzable.length }).split(/\s*·\s*/) : [];
   const toggleTheme = () => setTheme(theme === 'night' ? 'paper' : 'night');
+  // Con la tinta el tema es siempre el claro (useTheme): el botón lo dice en vez de no hacer nada.
+  const toon = useApp((s) => s.toon);
+  const ink = useSettings((s) => s.layers.ink) && !toon;
+  const themeLabel = ink ? t('El dibujo a tinta usa el tema claro') : theme === 'night' ? t('Cambiar a tema claro') : t('Cambiar a tema oscuro');
   const themeButton = (
         <button
           type="button"
           onClick={toggleTheme}
-          title={theme === 'night' ? t('Cambiar a tema claro') : t('Cambiar a tema oscuro')}
-          aria-label={theme === 'night' ? t('Cambiar a tema claro') : t('Cambiar a tema oscuro')}
+          disabled={ink}
+          title={themeLabel}
+          aria-label={themeLabel}
           className="btn btn-ghost min-h-10! w-10 px-0!"
         >
           <Icon name={theme === 'night' ? 'sun' : 'moon'} size={19} />
@@ -259,9 +264,9 @@ export function TopBar() {
               </button>
             )}
             {!playing && <PlanetButton labels="" />}
-            <button type="button" onClick={toggleTheme} className="btn btn-ghost min-h-11 justify-start px-2.5 text-sm">
-              <Icon name={theme === 'night' ? 'sun' : 'moon'} size={18} />
-              {theme === 'night' ? t('Cambiar a tema claro') : t('Cambiar a tema oscuro')}
+            <button type="button" onClick={toggleTheme} disabled={ink} className="btn btn-ghost min-h-11 justify-start px-2.5 text-sm whitespace-normal!">
+              <Icon name={theme === 'night' ? 'sun' : 'moon'} size={18} className="shrink-0" />
+              {themeLabel}
             </button>
             {!playing && (
               <nav aria-label={t('Idioma')} className="grid grid-cols-5 gap-1 border-t border-rule pt-2">

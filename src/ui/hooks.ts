@@ -29,7 +29,10 @@ export function useTheme(): ThemeName {
   const choice = useSettings((s) => s.theme);
   // Con el huevo de pascua encendido el fondo es el espacio: la interfaz va en oscuro, elija lo que elija.
   const toon = useApp((s) => s.toon);
-  const theme: ThemeName = toon || choice === 'auto' ? 'night' : choice;
+  // La tinta es un mapa claro, con los colores de la paleta clara: la interfaz y las leyendas van con él.
+  // (index.html hace lo mismo antes de pintar.)
+  const ink = useSettings((s) => s.layers.ink);
+  const theme: ThemeName = toon ? 'night' : ink ? 'paper' : choice === 'auto' ? 'night' : choice;
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     // la barra del navegador, del color del papel de cada tema

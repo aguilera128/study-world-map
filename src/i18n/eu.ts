@@ -35,6 +35,7 @@ const eu: Record<string, string> = {
   'Vista del mapa': 'Maparen ikuspegia',
   'Globo 3D': '3D globoa',
   'Mapa 2D': '2D mapa',
+  'El dibujo a tinta usa el tema claro': 'Tintazko marrazkiak gai argia erabiltzen du',
   'Cambiar a tema claro': 'Aldatu gai argira',
   'Cambiar a tema oscuro': 'Aldatu gai ilunera',
 

@@ -35,6 +35,7 @@ const ca: Record<string, string> = {
   'Vista del mapa': 'Vista del mapa',
   'Globo 3D': 'Globus 3D',
   'Mapa 2D': 'Mapa 2D',
+  'El dibujo a tinta usa el tema claro': 'El dibuix a tinta usa el tema clar',
   'Cambiar a tema claro': 'Canviar al tema clar',
   'Cambiar a tema oscuro': 'Canviar al tema fosc',
 

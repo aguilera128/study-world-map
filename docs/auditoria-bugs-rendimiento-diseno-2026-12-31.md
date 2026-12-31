@@ -31,7 +31,13 @@ Sobre el commit `d4dbd44` (`main`, árbol limpio). La auditoría no cambió cód
 - **B5:** cada petición de mapa se distingue de las demás. Mientras carga, el selector enseña el mapa pedido y «Empezar» espera; ir a otra pantalla la anula, y ya no se pierde la lista que se esté editando.
 - **B8:** el reto repetido no va al ranking ni se comparte, y resultados lo dice. **Límite:** si se abandona a medias, sigue contando como no jugado y se puede repetir y publicar. Evitarlo exige guardar que se ha empezado.
 
-La revisión encontró dos fallos leves más, sin arreglar:
+**Arreglados después, el mismo día: B14, B15, B16, B17 y B18**, con las mismas comprobaciones y una revisión independiente:
+
+- **B14 y B15:** con «Dibujo a tinta» la interfaz va siempre en claro, también antes de pintar (`index.html`; su huella está en `vercel.json`). El botón del tema se desactiva y dice por qué. Con el tema claro ya no se piden la Vía Láctea ni las estrellas (parte de B22); el relieve se sigue bajando sin verse.
+- **B16:** medido, 1 dibujo por fotograma tras tres vuelos seguidos; la versión anterior llegaba a 3.
+- **B17 y B18:** el interior sale limpio con las capas del tiempo puestas, y el interior y la atmósfera se ven enteros desde el mapa 2D o desde un país. Además, al volver al mapa 2D desde la atmósfera se ve entero si lo estaba, y empezar una partida con la atmósfera puesta ya encuadra la primera pregunta.
+
+La primera revisión encontró dos fallos leves más, sin arreglar:
 
 - **B61.** Escribiendo, si la última pregunta no sale a la primera, su repaso empieza sin el foco en el campo. En `TypeAnswer` (`src/ui/PlayHud.tsx`), cambiar las dependencias del efecto a `[country.id, resolved]`.
 - **B62.** Jugando en el mapa con teclado, tras pulsar «Siguiente» el foco se pierde y las flechas dejan de mover el mapa. Hay que devolverlo al lienzo.
@@ -39,7 +45,7 @@ La revisión encontró dos fallos leves más, sin arreglar:
 ## Por dónde empezar
 
 1. **Progreso y partida:** B2, B3, B4, B5, B6, B7, B8 y B11. Hecho.
-2. **«Dibujo a tinta» y globo:** B14 (resuelve B15 y parte de B22), B16, B17 y B18.
+2. **«Dibujo a tinta» y globo:** B14 (resuelve B15 y parte de B22), B16, B17 y B18. Hecho.
 3. **Móvil y accesibilidad:** B27 y después B26, B30, B31, B32, B34 y B50.
 4. **Rendimiento:** B44 (900 kB menos en la primera visita), B43 (de 139 a 59 MB de memoria gráfica al arrancar) y B42 (unas 5 veces menos trabajo en Explorar con el mapa quieto; menos en la portada, donde el globo gira).
 5. **Legibilidad:** B24, B49 y B56.
