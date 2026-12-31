@@ -74,6 +74,10 @@ docs/                  planes y propuestas con fecha
   salvo las de España, que van a mano en `es.mjs`. Las palabras del tipo de unidad las toman del
   diccionario de la aplicación; un país nuevo solo añade allí su nombre con preposición («de
   Francia», «of France»…) en los diez idiomas.
+- Chrome no trae el euskera ni el gallego en `Intl` y usa sin avisar el idioma del navegador (en Android los
+  trae, pero sin muchos nombres de monedas e idiomas): las fechas
+  y los nombres de monedas e idiomas se piden siempre a `src/app/intl.ts`, no a `toLocaleDateString` ni a
+  `Intl.DisplayNames`. Las pruebas no lo ven, porque Node sí los trae.
 - El catalán usa formas valencianas (aprén, meua, eixir) y el portugués es el de Brasil.
 - Los nombres de países, accidentes, corrientes y placas no están en los diccionarios sino en los
   datos (`public/data/**/names.<idioma>.json`, `corrientes.json`, `tectonica.json`).
@@ -159,6 +163,7 @@ cabecera la fuente, la licencia y cómo se vuelve a ejecutar.
 | Dato | Generador | Fuente |
 |---|---|---|
 | Países, fronteras, banderas | `scripts/build-atlas.mjs` | Natural Earth, flag-icons, mledoze/countries |
+| Monedas, idiomas, meses y días en euskera y gallego (`src/i18n/intl/`) | `scripts/build-intl.mjs` | Unicode CLDR, vía Node |
 | Subdivisiones de un país (los de `scripts/data/mapas/`) | `scripts/build-maps.mjs` (datos en `scripts/data/mapas/`) | Natural Earth, Wikidata; regiones de EE. UU.: Oficina del Censo; fronteras de Finlandia: Statistics Finland; de Noruega: Kartverket (las dos, CC BY 4.0); de Estonia: Maa- ja Ruumiamet (licencia propia: citar organismo, datos y fecha); de Chipre: Department of Lands and Surveys; de Moldavia: ACNUR y OCHA vía geoBoundaries (CC BY 3.0 IGO) |
 | Geografía física | `scripts/build-physical.py` + `build-fisico.mjs` | Natural Earth, Wikidata |
 | Correcciones de geografía física | `scripts/data/fisico-correcciones.json` | a mano, cada una con su motivo |

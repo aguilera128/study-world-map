@@ -5,6 +5,7 @@ import type { MapEngine } from '../engine/MapEngine';
 import { dayPhase, moonPhase, sublunarPoint, subsolarPoint, sunAltitude, type DayPhase, type MoonPhase, type SunPosition } from '../engine/sun';
 import { useMedia, useNow, useWide } from './hooks';
 import { Icon } from './Icon';
+import { formatDate } from '../app/intl';
 import { LOCALE, lang, t } from '../i18n';
 import { tx } from '../i18n/tx';
 
@@ -212,7 +213,6 @@ const PHASE_TEXT: Record<DayPhase, string> = {
 };
 
 const clock = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
-const day = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
 
 /** Tarjeta del modo de tiempo real: la hora del usuario, si donde está es de día y su ubicación. */
 export function RealTimeStatus() {
@@ -256,7 +256,7 @@ export function RealTimeStatus() {
       >
         <Icon name={phase === 'night' ? 'moon' : 'sun'} size={16} className="translate-y-0.5 self-start text-accent" />
         <span className="tabular display text-lg leading-none wide:text-xl">{clock.format(now)}</span>
-        {full && <span className="text-xs text-ink-soft">{day.format(now)}</span>}
+        {full && <span className="text-xs text-ink-soft">{formatDate(now, 'short')}</span>}
         <Icon name="arrow" size={14} className={`ml-auto self-center text-ink-faint transition-transform ${open ? '-rotate-90' : 'rotate-90'}`} />
       </button>
       {full && (

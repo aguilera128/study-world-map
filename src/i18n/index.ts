@@ -31,8 +31,32 @@ export function pathLang(pathname: string): Lang {
 
 export const lang: Lang = typeof location === 'undefined' ? 'es' : pathLang(location.pathname);
 
-/** Para `Intl` y `localeCompare`: números, fechas y orden alfabético del idioma. */
-export const LOCALE = LOCALES[lang];
+/** Nombres y fechas de un idioma que el navegador puede no traer (scripts/build-intl.mjs). */
+export interface IntlNames {
+  currencies: Record<string, string>;
+  languages: Record<string, string>;
+  months: { long: string[]; short: string[] };
+  /** Empezando en domingo. */
+  weekdays: string[];
+  shapes: Record<'long' | 'dayMonth' | 'short' | 'weekdayTime', string>;
+}
+
+const intlLoaders = import.meta.glob<{ default: IntlNames }>('./intl/*.json');
+/**
+ * Con un idioma que no trae, `Intl` no falla: usa el del navegador. A Chrome le pasa en el ordenador con el
+ * euskera y el gallego; en Android los trae, pero sin muchas monedas e idiomas. Por eso las fechas y los
+ * nombres de esos dos salen siempre de ./intl/ (los usa src/app/intl.ts).
+ */
+export let ownNames: IntlNames | null = null;
+
+/** El navegador no trae el idioma de la página. Solo se mira en los que tienen sus nombres en ./intl/. */
+export const intlMissing = `./intl/${lang}.json` in intlLoaders && !Intl.DateTimeFormat.supportedLocalesOf(LOCALES[lang]).length;
+
+/**
+ * Para `Intl` y `localeCompare`: números y orden alfabético del idioma (las fechas, con `formatDate`, de
+ * src/app/intl.ts). Si falta, los del alemán, que son los del euskera y el gallego: «3.404», no «3404».
+ */
+export const LOCALE = intlMissing ? LOCALES.de : LOCALES[lang];
 
 /** Dirección de la aplicación en un idioma. */
 export const homeOf = (l: Lang) => (l === 'es' ? '/' : `/${l}/`);
@@ -73,7 +97,10 @@ const loaders = import.meta.glob<{ default: Record<string, string> }>('./[a-z][a
 /** Carga el diccionario del idioma. Hay que esperarlo antes de importar nada que llame a `t()`. */
 export async function initI18n(): Promise<void> {
   if (lang === 'es') return;
-  dict = (await loaders[`./${lang}.ts`]()).default;
+  // (sin los nombres la aplicación funciona igual: los da el navegador, en el idioma que tenga)
+  const [own, names] = await Promise.all([loaders[`./${lang}.ts`](), intlLoaders[`./intl/${lang}.json`]?.().catch(() => null)]);
+  dict = own.default;
+  ownNames = names?.default ?? null;
   document.documentElement.lang = lang;
 }
 

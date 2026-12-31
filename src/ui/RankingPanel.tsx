@@ -11,7 +11,8 @@ import { MapPicker } from './MapPicker';
 import { MODE_ICONS } from './modeIcons';
 import { Flag, Panel } from './primitives';
 import { Ranking } from './Ranking';
-import { LOCALE, t } from '../i18n';
+import { formatDate } from '../app/intl';
+import { t } from '../i18n';
 
 const order = (i: number) => ({ '--i': i }) as CSSProperties;
 
@@ -51,7 +52,7 @@ export function RankingPanel() {
       const parts = board.category.split('/');
       if (parts[0] === 'dia') {
         if (!def.extras) continue;
-        const date = new Date(`${parts[1]}T12:00:00`).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' });
+        const date = formatDate(new Date(`${parts[1]}T12:00:00`), 'dayMonth');
         out.push({ board, title: `${t('Reto del día')} · ${date}`, detail: plural(10, t('pregunta'), t('preguntas')), mode: null, rank: -Date.parse(parts[1]) / 1e13, config: null });
         continue;
       }

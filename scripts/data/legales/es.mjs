@@ -56,6 +56,7 @@ ${titularBlock()}
       <li>Satélites: elementos orbitales GP de <a href="https://celestrak.org/">CelesTrak</a> (T. S. Kelso), a partir de los datos de la U.S. Space Force; la posición de cada satélite se calcula en el navegador con el modelo SGP4 (<a href="https://github.com/shashwatak/satellite-js">satellite.js</a>, licencia MIT).</li>
       <li>Códigos ISO y superficies: <a href="https://github.com/mledoze/countries">mledoze/countries</a> (Open Database License).</li>
       <li>Banderas: <a href="https://github.com/lipis/flag-icons">flag-icons</a> (licencia MIT).</li>
+      <li>Nombres de monedas, idiomas, meses y días en euskera y gallego: <a href="https://cldr.unicode.org">Unicode CLDR</a> (Unicode License v3).</li>
       <li>Luces nocturnas de las ciudades: Black Marble 2016, NASA Earth Observatory (dominio público).</li>
       <li>Imagen de satélite: Blue Marble Next Generation, NASA Earth Observatory (julio de 2004, dominio público).</li>
       <li>Relieve del fondo marino: ETOPO2v2, NOAA National Geophysical Data Center (dominio público).</li>

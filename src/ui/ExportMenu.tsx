@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getEngine } from '../app/engineRef';
 import { composeImage, downloadCanvas, type ExportLegend } from '../app/exportImage';
+import { formatDate } from '../app/intl';
 import { SITE_HOST } from '../app/site';
 import { useApp, useMapDef, useProgress, useSettings } from '../app/store';
 import { PALETTES, Style } from '../engine/palette';
@@ -8,7 +9,7 @@ import { CLIMATE_KEYS, climateLabel } from '../game/climate';
 import { modeDef, resolveScope } from '../game/config';
 import { DENSITY_LABELS } from '../game/population';
 import { MASTERY_LABELS, summarize } from '../game/progress';
-import { LOCALE, t } from '../i18n';
+import { t } from '../i18n';
 import { useTheme, useWide } from './hooks';
 import { Icon } from './Icon';
 import { ATMOSPHERE, INTERIOR } from './planetLayers';
@@ -69,7 +70,7 @@ export function ExportMenu() {
       pad,
       labels: parts.labels,
       header: parts.title
-        ? { title: `Study World Map · ${t(def.text.count, { n: atlas.quizzable.length }).split(/\s*·\s*/)[0]}`, lines: [new Date().toLocaleDateString(LOCALE, { dateStyle: 'long' }), SITE_HOST] }
+        ? { title: `Study World Map · ${t(def.text.count, { n: atlas.quizzable.length }).split(/\s*·\s*/)[0]}`, lines: [formatDate(new Date(), 'long'), SITE_HOST] }
         : undefined,
       legends,
       progress,

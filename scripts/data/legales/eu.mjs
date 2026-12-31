@@ -59,6 +59,7 @@ ${titularBlock()}
       <li>Sateliteak: <a href="https://celestrak.org/">CelesTrak</a>en (T. S. Kelso) GP elementu orbitalak, U.S. Space Forceren datuetatik abiatuta; satelite bakoitzaren posizioa nabigatzailean kalkulatzen da SGP4 ereduarekin (<a href="https://github.com/shashwatak/satellite-js">satellite.js</a>, MIT lizentzia).</li>
       <li>ISO kodeak eta azalerak: <a href="https://github.com/mledoze/countries">mledoze/countries</a> (Open Database License).</li>
       <li>Banderak: <a href="https://github.com/lipis/flag-icons">flag-icons</a> (MIT lizentzia).</li>
+      <li>Moneten, hizkuntzen, hilabeteen eta egunen izenak euskaraz eta galizieraz: <a href="https://cldr.unicode.org">Unicode CLDR</a> (Unicode License v3).</li>
       <li>Hirietako gaueko argiak: Black Marble 2016, NASA Earth Observatory (jabari publikoa).</li>
       <li>Satelite-irudia: Blue Marble Next Generation, NASA Earth Observatory (2004ko uztaila, jabari publikoa).</li>
       <li>Itsas hondoaren erliebea: ETOPO2v2, NOAA National Geophysical Data Center (jabari publikoa).</li>

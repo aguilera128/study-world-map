@@ -59,6 +59,7 @@ ${titularBlock()}
       <li>人造卫星：<a href="https://celestrak.org/">CelesTrak</a>（T. S. Kelso）的 GP 轨道根数，依据美国太空军（U.S. Space Force）的数据；每颗卫星的位置在浏览器中用 SGP4 模型计算（<a href="https://github.com/shashwatak/satellite-js">satellite.js</a>，MIT 许可证）。</li>
       <li>ISO 代码和面积：<a href="https://github.com/mledoze/countries">mledoze/countries</a>（Open Database License）。</li>
       <li>国旗：<a href="https://github.com/lipis/flag-icons">flag-icons</a>（MIT 许可证）。</li>
+      <li>巴斯克语和加利西亚语的货币、语言、月份和星期名称：<a href="https://cldr.unicode.org">Unicode CLDR</a>（Unicode License v3）。</li>
       <li>城市夜间灯光：Black Marble 2016，NASA Earth Observatory（公有领域）。</li>
       <li>卫星影像：Blue Marble Next Generation，NASA Earth Observatory（2004 年 7 月，公有领域）。</li>
       <li>海底地形：ETOPO2v2，NOAA National Geophysical Data Center（公有领域）。</li>

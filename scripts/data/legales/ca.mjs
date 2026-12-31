@@ -59,6 +59,7 @@ ${titularBlock()}
       <li>Satèl·lits: elements orbitals GP de <a href="https://celestrak.org/">CelesTrak</a> (T. S. Kelso), a partir de les dades de la U.S. Space Force; la posició de cada satèl·lit es calcula en el navegador amb el model SGP4 (<a href="https://github.com/shashwatak/satellite-js">satellite.js</a>, llicència MIT).</li>
       <li>Codis ISO i superfícies: <a href="https://github.com/mledoze/countries">mledoze/countries</a> (Open Database License).</li>
       <li>Banderes: <a href="https://github.com/lipis/flag-icons">flag-icons</a> (llicència MIT).</li>
+      <li>Noms de monedes, llengües, mesos i dies en basc i gallec: <a href="https://cldr.unicode.org">Unicode CLDR</a> (Unicode License v3).</li>
       <li>Llums nocturnes de les ciutats: Black Marble 2016, NASA Earth Observatory (domini públic).</li>
       <li>Imatge de satèl·lit: Blue Marble Next Generation, NASA Earth Observatory (juliol de 2004, domini públic).</li>
       <li>Relleu del fons marí: ETOPO2v2, NOAA National Geophysical Data Center (domini públic).</li>

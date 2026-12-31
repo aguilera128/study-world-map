@@ -1,4 +1,4 @@
-import { LOCALE, t } from '../i18n';
+import { intlMissing, LOCALE, t } from '../i18n';
 
 const integer = new Intl.NumberFormat(LOCALE);
 const decimal = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
@@ -28,10 +28,11 @@ export function formatCoords(lon: number, lat: number): string {
   return `${part(lat, 'N', 'S')} ${part(lon, 'E', t('O'))}`;
 }
 
-const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 });
+// Si el navegador no trae el euskera o el gallego: por debajo del millón no abrevian y, desde ahí, como en español.
+const compact = new Intl.NumberFormat(intlMissing ? 'es-ES' : LOCALE, { notation: 'compact', maximumFractionDigits: 1 });
 
 /** 49 355 143 → «49,4 M» */
-export const formatCompact = (value: number): string => compact.format(value);
+export const formatCompact = (value: number): string => (intlMissing && value < 1e6 ? integer : compact).format(value);
 
 /** «1 país» / «3 países» */
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

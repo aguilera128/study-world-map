@@ -3,6 +3,7 @@ import type { Country } from '../atlas/types';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getEngine } from '../app/engineRef';
 import { LAYERS, offInGame, showWhole, useApp, useSettings, type LayerId } from '../app/store';
+import { formatDate } from '../app/intl';
 import { DONATE } from '../app/site';
 import { useWeatherInfo } from '../app/weather';
 import { useSatelliteInfo } from '../app/satellites';
@@ -45,7 +46,7 @@ const LAYER_GROUPS: { title: string; ids: LayerId[] }[] = [
 const REAL_TIME_LAYERS: LayerId[] = ['dayNight', 'sun', 'moon', 'you'];
 
 /** «jue, 19:00»: la hora local de un dato del tiempo, con el día por si es de ayer. */
-const weatherTime = (iso: string) => new Date(iso).toLocaleString(LOCALE, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+const weatherTime = (iso: string) => formatDate(new Date(iso), 'weekdayTime');
 const TEMP_FROM = TEMP_STOPS[0][0];
 const TEMP_TO = TEMP_STOPS[TEMP_STOPS.length - 1][0];
 /** La escala de temperatura, con los mismos colores y en los mismos puntos que el mapa. */

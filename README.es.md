@@ -315,6 +315,8 @@ que la lista sea coherente y avisa si no.
 - Zonas horarias: base de datos de la IANA, vía
   [moment-timezone](https://github.com/moment/moment-timezone) (solo al generar el atlas).
 - Banderas: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+- Nombres de monedas, idiomas, meses y días en euskera y gallego: [Unicode CLDR](https://cldr.unicode.org)
+  (Unicode License v3), vía Node (`scripts/build-intl.mjs`).
 - Climas: mapa mundial de Köppen-Geiger (Kottek, Grieser, Beck, Rudolf y Rubel, 2006), agrupado en los
   climas de la ESO; porcentajes por país en `scripts/data/climas.koppen.json` (`scripts/build-climate.mjs`)
   y correcciones en `scripts/data/climas.mjs`.

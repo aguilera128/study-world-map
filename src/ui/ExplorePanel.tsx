@@ -2,6 +2,7 @@ import { density, levelLabel, levelOf } from '../game/population';
 import { climateText } from '../game/climate';
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { formatArea, plural } from '../app/format';
+import { currencyName, languageName } from '../app/intl';
 import { useApp, useMapDef, useSettings } from '../app/store';
 import { clockIn, differenceLabel, localOffsetMinutes, offsetLabel, offsetMinutes } from '../app/time';
 import type { Atlas } from '../atlas/atlas';
@@ -16,8 +17,6 @@ import { lang, LOCALE, t } from '../i18n';
 
 const order = (i: number) => ({ '--i': i }) as CSSProperties;
 
-const currencyNames = new Intl.DisplayNames(LOCALE, { type: 'currency', fallback: 'none' });
-const languageNames = new Intl.DisplayNames(LOCALE, { type: 'language', fallback: 'none' });
 const capital = (text: string) => text.charAt(0).toLocaleUpperCase(LOCALE) + text.slice(1);
 
 /**
@@ -38,10 +37,9 @@ function CountryCard({ atlas, country }: { atlas: Atlas; country: Country }) {
   const sovereign = country.sovereign ? atlas.byIdOrThrow(country.sovereign) : null;
   const neighbors = country.neighbors.map((i) => atlas.countries[i]).sort((a, b) => a.name.localeCompare(b.name, LOCALE));
   const level = levelOf(country);
-  // Los nombres de monedas e idiomas los da el propio navegador en el idioma de la interfaz;
-  // lo que no sabe nombrar (devuelve undefined) no se enseña.
-  const currencies = (country.currencies ?? []).map((code) => `${capital(currencyNames.of(code) ?? code)} (${code})`);
-  const languages = (country.languages ?? []).map((code) => languageNames.of(code)).filter((name): name is string => !!name).slice(0, 5).map(capital);
+  // De los idiomas que no se saben nombrar (undefined) no se enseña nada; de las monedas, el código.
+  const currencies = (country.currencies ?? []).map((code) => `${capital(currencyName(code) ?? code)} (${code})`);
+  const languages = (country.languages ?? []).map((code) => languageName(code)).filter((name): name is string => !!name).slice(0, 5).map(capital);
   const now = useNow(20_000);
   const time = country.tz ? clockIn(country.tz, now) : null;
   const offset = country.tz ? offsetMinutes(country.tz, now) : null;
