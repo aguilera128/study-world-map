@@ -103,6 +103,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') event.respondWith(networkFirst(request));
-  else if (url.pathname.startsWith('/data/')) event.respondWith(staleWhileRevalidate(request, event));
+  // (el tema y las letras de las páginas estáticas no llevan hash: se actualizan como el atlas)
+  else if (url.pathname.startsWith('/data/') || url.pathname === '/tema.js' || url.pathname === '/fonts.css') event.respondWith(staleWhileRevalidate(request, event));
   else if (/^\/(assets|flags|icons)\//.test(url.pathname)) event.respondWith(cacheFirst(request));
 });

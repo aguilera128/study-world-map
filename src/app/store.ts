@@ -413,6 +413,8 @@ interface AppState {
   draft: StudyList | null;
   /** Zonas del mapa tapadas por la interfaz. */
   pad: Padding;
+  /** El mapa está de camino (descarga, malla o sombreadores): su hueco enseña que está cargando. */
+  mapPending: boolean;
   location: UserLocation | null;
   locating: LocatingState;
 
@@ -564,6 +566,7 @@ export const useApp = create<AppState>()((set, get) => {
     progressMode: 'locate',
     draft: null,
     pad: NO_PADDING,
+    mapPending: true,
     location: null,
     locating: 'idle',
 
@@ -575,7 +578,7 @@ export const useApp = create<AppState>()((set, get) => {
         void warmMesh(atlas);
         const { layers } = useSettings.getState();
         const images = ['/data/depth.webp', '/data/seabed.webp', '/data/currents.png'];
-        if (layers.relief) images.push('/data/relief.webp');
+        if (layers.relief && !layers.ink) images.push('/data/relief.webp');
         for (const url of images) void warmBitmap(url).catch(() => {});
         // La Vía Láctea pesa más que todas ellas juntas y es el fondo: espera a que el globo esté completo.
         if (layers.stars && document.documentElement.dataset.theme === 'night') void bitmapsSettled().then(() => warmBitmap('/data/milkyway.webp')).catch(() => {});

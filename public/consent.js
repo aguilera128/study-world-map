@@ -89,7 +89,7 @@
   var CSS =
     '.swm-consent{position:fixed;z-index:60;left:16px;right:16px;bottom:16px;max-width:34rem;margin:0 auto;' +
     'padding:16px 18px;border-radius:14px;border:1px solid var(--rule,rgba(27,42,58,.16));' +
-    'background:var(--surface,#faf6ec);color:var(--ink,#1b2a3a);font:0.9rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;' +
+    'background:var(--surface,#faf6ec);color:var(--ink,#1b2a3a);font-size:.9rem;line-height:1.5;' +
     'box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}' +
     '.swm-consent p{margin:0 0 12px}' +
     // Con la hoja inferior (móvil y tableta) va arriba: abajo taparía el botón de empezar y los controles de la
@@ -97,7 +97,7 @@
     '@media (min-width:60rem){.swm-consent{left:auto;right:6rem;max-width:25rem}}' +
     '@media (max-width:59.99rem){.swm-consent{top:64px;bottom:auto;padding:12px 14px;font-size:.8125rem}.swm-consent p{margin-bottom:10px}}' +
     '.swm-consent div{display:flex;gap:8px;flex-wrap:wrap}' +
-    '.swm-consent button{flex:1 1 9rem;min-height:44px;padding:0 16px;border-radius:10px;font:700 0.9rem system-ui,sans-serif;cursor:pointer;' +
+    '.swm-consent button{flex:1 1 9rem;min-height:44px;padding:0 16px;border-radius:10px;font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer;' +
     'border:1px solid var(--ink,#1b2a3a);background:transparent;color:var(--ink,#1b2a3a)}' +
     '.swm-consent button:focus-visible{outline:2px solid var(--accent,#d5462a);outline-offset:2px}';
 

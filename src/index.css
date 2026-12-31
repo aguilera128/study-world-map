@@ -635,6 +635,16 @@ body:has(.planet-legend, .layers-menu) .map-legend {
   outline: none;
 }
 
+/* El aviso de carga del mapa, con retardo: en un equipo rápido no llega a salir. */
+.map-pending {
+  animation: map-pending 0.3s 0.6s backwards;
+}
+@keyframes map-pending {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Punto de mira del teclado (Intro elige el país que hay debajo). */
 .map-reticle {
   position: fixed;
@@ -959,6 +969,10 @@ body:has(.planet-legend, .layers-menu) .map-legend {
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+  }
+  /* el retardo de este no es movimiento: sin él, el aviso saldría en cada carga */
+  .map-pending {
+    animation-delay: 0.6s !important;
   }
 }
 

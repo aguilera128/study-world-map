@@ -45,7 +45,7 @@ for (const [name, theme] of Object.entries(THEMES)) {
 
 test('el botón principal llega a 4,5:1, también en las páginas estáticas', () => {
   const source = readFileSync('scripts/build-pages.mjs', 'utf8');
-  const pages = source.match(/:root \{[^}]+\}/g)!;
+  const pages = source.match(/(?::root|\$\{root\}) \{[^}]+\}/g)!; // el claro y, en NIGHT, el oscuro
   expect(pages).toHaveLength(2);
   expect(source).toMatch(/\.cta \{[^}]*color:var\(--on-accent\)/);
   expect(source).toMatch(/\.cta \{ background:color-mix\(in srgb, var\(--accent\) 88%, black\)/);

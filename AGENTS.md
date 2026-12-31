@@ -70,6 +70,9 @@ docs/                  planes y propuestas con fecha
   `scripts/data/idiomas/<idioma>.mjs` (portada, países, juegos) y `scripts/data/temas/<idioma>.mjs`
   (geografía física, climas, población y «El planeta»). Los nombres de climas y capas de esas
   páginas salen del diccionario de la aplicación: `scripts/build-pages.mjs` falla si falta alguno.
+- Las páginas estáticas no pasan por Vite: las letras les llegan por `/fonts.css`, que emite el build
+  (`pageFonts` en `vite.config.ts`; en `pnpm dev` no existe y salen con las del sistema), y el tema elegido
+  en la aplicación, por `public/tema.js`.
 - Las páginas de los mapas de un país salen de plantillas (`scripts/data/mapas/plantillas.mjs`),
   salvo las de España, que van a mano en `es.mjs`. Las palabras del tipo de unidad las toman del
   diccionario de la aplicación; un país nuevo solo añade allí su nombre con preposición («de

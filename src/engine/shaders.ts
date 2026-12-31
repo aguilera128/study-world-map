@@ -331,7 +331,9 @@ void main() {
     // en cuadros por sus bordes.
     vec3 pull = flow.xyz * sqrt(flow.w);
     float streak = carried(geo * uStreak, pull * 3.0) + 0.5 * carried(geo * uStreak * 2.1, pull * 6.0);
-    water += uFlowShow * smoothstep(0.02, 0.4, flow.w) * (0.3 + 1.2 * smoothstep(-0.15, 0.45, streak)) * vec3(0.48, 0.66, 0.70);
+    float vein = uFlowShow * smoothstep(0.02, 0.4, flow.w) * (0.3 + 1.2 * smoothstep(-0.15, 0.45, streak));
+    // Sobre el papel de la tinta, casi blanco, sumar luz no se ve: allí las vetas oscurecen, en azul.
+    water += vein * (uInk > 0.5 ? vec3(-0.42, -0.28, -0.16) : vec3(0.48, 0.66, 0.70));
   }
 #endif
   // Husos teóricos: una franja de 15° por hora, centrada en su meridiano (el de Greenwich, la del 0).
@@ -1155,6 +1157,7 @@ uniform float uWind;
 uniform float uCut;
 uniform vec2 uCutLon;
 uniform vec3 uInk;        // tinta de las vetas del viento: oscura sobre papel, clara de noche
+uniform float uSketch;    // 1 = capa «Dibujo a tinta»: nubes en gris azulado, que en blanco no se verían
 uniform float uTime;
 uniform float uStreak;    // cuántas vetas caben en un radio (lo fija el motor según el zoom)
 varying vec2 vLonLat;
@@ -1202,7 +1205,9 @@ void main() {
   if (uCloud > 0.0) {
     float cover = model(vLonLat, 1.0).r;
     // Blancas, y algo grises donde el cielo está cubierto del todo.
-    acc = over(acc, mix(vec3(0.98), vec3(0.82, 0.85, 0.90), smoothstep(0.75, 1.0, cover)), 0.85 * uCloud * smoothstep(0.3, 0.95, cover));
+    vec3 cloud = mix(vec3(0.98), vec3(0.82, 0.85, 0.90), smoothstep(0.75, 1.0, cover));
+    if (uSketch > 0.5) cloud = mix(vec3(0.68, 0.74, 0.82), vec3(0.50, 0.57, 0.67), smoothstep(0.5, 1.0, cover));
+    acc = over(acc, cloud, 0.85 * uCloud * smoothstep(0.3, 0.95, cover));
   }
   if (uRainAmt > 0.0) {
     vec4 rain = texture2D(uRain, vec2(vLonLat.x / 6.283185307 + 0.5, 0.5 - vLonLat.y / 3.141592654));

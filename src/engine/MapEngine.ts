@@ -151,6 +151,8 @@ interface EngineEvents {
   view: ViewInfo;
   /** Empieza un cambio entre globo y plano. */
   mode: ViewMode;
+  /** Los sombreadores están compilados: ya hay mapa que enseñar. */
+  ready: null;
 }
 
 type Listener<T> = (payload: T) => void;
@@ -380,7 +382,7 @@ export class MapEngine {
     ocean: { uOcean: { value: new Vector3() }, uGrid: { value: new Vector3() }, uGridAlpha: { value: 0 }, uGlint: { value: 0 }, uSwell: { value: 0 }, uTime: { value: 0 }, uFlow: { value: null as Texture | null }, uFlowAmt: { value: 0 }, uFlowShow: { value: 0 }, uStreak: { value: 60 }, uZones: { value: 0 }, uSeabed: { value: null as Texture | null }, uDepth: { value: 0 }, uShade: { value: null as Texture | null }, uShadeAmt: { value: 0 }, uInk: { value: 0 } },
     fill: { uRelief: { value: null as Texture | null }, uReliefAmt: { value: 0 }, uPhoto: { value: null as Texture | null }, uPhotoAmt: { value: 0 }, uPatch: { value: null as Texture | null }, uPatchBox: { value: new Vector4() }, uPatchAmt: { value: 0 }, uLights: { value: null as Texture | null }, uLightsAmt: { value: 0 }, uLightsPatch: { value: null as Texture | null }, uLightsPatchAmt: { value: 0 }, uTwinkle: { value: 1 }, uInk: { value: 0 }, uGridOn: { value: 1 } },
     wall: { uWallTint: { value: 0.7 } },
-    weather: { uModel: { value: null as Texture | null }, uRain: { value: null as Texture | null }, uTemp: { value: 0 }, uCloud: { value: 0 }, uRainAmt: { value: 0 }, uWind: { value: 0 }, uInk: { value: new Vector3() } },
+    weather: { uModel: { value: null as Texture | null }, uRain: { value: null as Texture | null }, uTemp: { value: 0 }, uCloud: { value: 0 }, uRainAmt: { value: 0 }, uWind: { value: 0 }, uInk: { value: new Vector3() }, uSketch: { value: 0 } },
     stars: { uSidereal: { value: 0 }, uDpr: { value: 1 }, uStars: { value: 0 } },
     graticule: { uWidth: { value: 1 }, uEmphWidth: { value: 1 }, uOpacity: { value: 0.55 }, uFlat: { value: 1 }, uCasing: { value: 0 }, uLine: { value: new Vector3() }, uLineEmph: { value: new Vector3() } },
     guide: { uWidth: { value: 1 }, uEmphWidth: { value: 1 }, uOpacity: { value: 0.85 }, uFlat: { value: 1 }, uCasing: { value: 0 }, uLine: { value: new Vector3() }, uLineEmph: { value: new Vector3() } },
@@ -625,6 +627,7 @@ export class MapEngine {
     const ready = () => {
       this.compiled = true;
       this.invalidate();
+      this.emit('ready', null);
       this.fullOcean();
     };
     this.rig.apply();
@@ -739,6 +742,7 @@ export class MapEngine {
   setPalette(palette: Palette) {
     this.palette = palette;
     this.applyPalette();
+    this.askRelief();
     for (let i = 0; i < this.count; i++) this.retarget(i);
   }
 
@@ -950,6 +954,7 @@ export class MapEngine {
     this.ink = on;
     this.own.fill.uInk.value = on ? 1 : 0;
     this.own.ocean.uInk.value = on ? 1 : 0;
+    this.own.weather.uSketch.value = on ? 1 : 0;
     this.own.halo.uOutlineWidth.value = this.toon ? 3.2 : on ? 1.55 : 1;
     this.invalidate();
   }
@@ -1563,9 +1568,14 @@ export class MapEngine {
   /** Muestra u oculta el sombreado del relieve. La imagen (200 KB) solo se descarga si se pide. */
   setRelief(on: boolean) {
     this.showRelief = on;
-    if (on && !this.own.fill.uRelief.value) this.loadRelief('/data/relief.webp');
+    this.askRelief();
     this.own.fill.uReliefAmt.value = on && this.reliefReady ? this.palette.relief : 0;
     this.invalidate();
+  }
+
+  /** Pide el relieve la primera vez que se va a ver: con la tinta o la ilustración no se dibuja. */
+  private askRelief() {
+    if (this.showRelief && this.palette.relief > 0 && !this.own.fill.uRelief.value) this.loadRelief('/data/relief.webp');
   }
 
   private loadRelief(url: string) {
@@ -2206,7 +2216,7 @@ export class MapEngine {
     if (this.seaFull) this.sea.material = this.wavy ? this.seaFull : this.seaLite;
     // Al acercarse, un píxel de la textura de relieve normal ocupa más de uno de pantalla: se pide
     // la de detalle (700 KB), una sola vez y solo si la tarjeta gráfica admite ese tamaño.
-    if (this.showRelief && this.reliefReady && !this.reliefHd && this.rig.worldPerPixel < 0.0012 && this.renderer.capabilities.maxTextureSize >= 8192) {
+    if (this.showRelief && this.palette.relief > 0 && this.reliefReady && !this.reliefHd && this.rig.worldPerPixel < 0.0012 && this.renderer.capabilities.maxTextureSize >= 8192) {
       this.reliefHd = true;
       this.loadRelief('/data/relief-hd.webp');
     }

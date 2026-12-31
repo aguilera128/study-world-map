@@ -70,7 +70,13 @@ Sobre el commit `d4dbd44` (`main`, árbol limpio). La auditoría no cambió cód
 
 Con B47 se arreglan también **B46** y **A59**: en la primera visita, el service worker guarda lo que se descargó antes de que estuviera en marcha. Comprobado con las cabeceras de producción: sin conexión arranca en español, inglés y euskera tras una sola visita, y no se descarga nada dos veces.
 
-**Quedan cuatro leves, de horas:** B21 (corrientes y nubes con la tinta), B51 (en el móvil no se ve que hay que elegir zona), B57 (aspecto de las páginas estáticas) y B60 (hueco mientras carga el globo). De B22 queda el relieve, que se baja con la tinta sin verse.
+**Leves de horas, también el 31-dic-2026:** B21, B51, B57, B60 y lo que faltaba de B22. Con eso están arreglados todos los hallazgos de esta auditoría.
+
+- **B21.** Con la tinta, las corrientes se dibujan en azul y las nubes en gris azulado.
+- **B22.** Con la tinta no se descarga el relieve; se pide al quitarla.
+- **B51.** En el móvil las zonas asoman en pantallas altas (390×844). En las bajas siguen bajo el pie: por eso «Empezar» lleva debajo la zona elegida.
+- **B57.** Las páginas estáticas usan las letras de la marca y el tema que se haya elegido a mano en la aplicación; si no se ha elegido ninguno, el del sistema.
+- **B60.** Mientras se prepara el mapa se ve «Desplegando el atlas…» en su hueco, y los marcadores esperan a que haya mapa.
 
 ## Por dónde empezar
 

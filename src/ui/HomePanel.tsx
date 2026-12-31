@@ -142,11 +142,11 @@ export function HomePanel() {
     <Panel label={t('Elegir partida')}>
       <LangHint />
       {/* En pantallas anchas este rótulo va en la cabecera, junto a la marca. */}
-      {/* En el móvil la hoja es corta: quien ya ha jugado no necesita el rótulo ni el titular. */}
-      <p className={`label min-[82rem]:hidden ${played ? 'hidden wide:block' : ''}`} style={order(0)}>
+      {/* En el móvil la hoja es corta y tienen que asomar las zonas: sin rótulo, y sin titular para quien ya ha jugado. */}
+      <p className="label hidden wide:block min-[82rem]:hidden" style={order(0)}>
         {t(def.text.count, { n: atlas.quizzable.length })}
       </p>
-      <h1 className={`display mt-2.5 text-[clamp(1.45rem,7vw,2.1rem)] wide:mt-2 wide:block min-[82rem]:mt-0 wide:text-[clamp(1.5rem,3.4vh,1.85rem)] ${played ? 'hidden' : ''}`} style={order(1)}>
+      <h1 className={`display text-[clamp(1.45rem,7vw,2.1rem)] wide:mt-2 wide:block min-[82rem]:mt-0 wide:text-[clamp(1.5rem,3.4vh,1.85rem)] ${played ? 'hidden' : ''}`} style={order(1)}>
         <span className="block">{def.text.headline[0]}</span>
         <em className="block font-semibold text-accent">{def.text.headline[1]}</em>
       </h1>
@@ -156,9 +156,9 @@ export function HomePanel() {
         {t('Elige un reto, responde sobre el mapa y repasa lo que falles hasta que te lo sepas.')}
       </p>
 
-      <MapPicker className={played ? 'wide:mt-4' : 'mt-4'} onChange={(map) => void setMap(map)} />
+      <MapPicker className={played ? 'wide:mt-4' : 'mt-3 wide:mt-4'} onChange={(map) => void setMap(map)} />
 
-      <section className="mt-5" style={order(3)}>
+      <section className="mt-3 wide:mt-5" style={order(3)}>
         <div className="mb-2 flex items-center justify-between gap-3">
           <Step n={1} className="shrink-0">
             {t('Reto')}
@@ -168,7 +168,7 @@ export function HomePanel() {
         <div role="radiogroup" aria-label={t('Reto')} className="grid gap-2">
           {groups.map((group) => (
             <div key={group.title ?? 'all'}>
-              {group.title && <p className="mb-1 text-xs font-semibold text-ink-soft">{group.title}</p>}
+              {group.title && <p className="mb-1 text-xs font-semibold text-ink-soft max-wide:sr-only">{group.title}</p>}
               <div className="grid grid-cols-3 gap-1.5">
                 {group.modes.map((m) => (
                   <button
@@ -237,8 +237,12 @@ export function HomePanel() {
         style={order(6)}
       >
         <button type="button" onClick={() => start()} disabled={!total || loading} className="btn btn-accent min-h-12! shrink-0 px-3.5 text-base wide:min-h-13! wide:px-7 wide:text-lg">
-          {t('Empezar')}
-          <Icon name="arrow" size={20} />
+          <span className="max-wide:min-w-16">
+            {t('Empezar')}
+            {/* en el móvil la elección de zona queda bajo el pie: aquí se ve qué entra en la partida */}
+            <span className="block max-w-[5.75rem] truncate text-xs font-semibold wide:hidden">{scope.label}</span>
+          </span>
+          <Icon name="arrow" size={20} className="hidden wide:block" />
         </button>
         <Segmented
           label={t('Número de preguntas')}

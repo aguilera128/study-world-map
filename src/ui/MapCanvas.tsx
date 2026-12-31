@@ -227,6 +227,14 @@ function useOverlay(engine: MapEngine | null, key: string, url: string, on: bool
       };
     }, [waiting]);
 
+    // El motor existe antes de que haya nada dibujado: hasta entonces, ni lienzo ni marcadores.
+    const [drawn, setDrawn] = useState(false);
+    const shown = drawn ? engine : null;
+    useEffect(() => {
+      useApp.setState({ mapPending: !drawn && !waiting && !failed });
+      return () => useApp.setState({ mapPending: true });
+    }, [drawn, waiting, failed]);
+
     // ── Crear el motor (una vez) ──
     useEffect(() => {
       const canvas = canvasRef.current;
@@ -271,6 +279,7 @@ function useOverlay(engine: MapEngine | null, key: string, url: string, on: bool
           placeTip();
           if (coordsRef.current) coordsRef.current.textContent = info && info.layer === undefined ? formatCoords(info.lon, info.lat) : '';
         }),
+        engine.on('ready', () => setDrawn(true)),
       ];
     });
     return () => {
@@ -279,6 +288,7 @@ function useOverlay(engine: MapEngine | null, key: string, url: string, on: bool
       offs.forEach((off) => off());
       setEngine(null);
       setLocalEngine(null);
+      setDrawn(false);
       engine.dispose();
     };
   }, [atlas, waiting]);
@@ -397,7 +407,7 @@ function useOverlay(engine: MapEngine | null, key: string, url: string, on: bool
       <canvas
         ref={canvasRef}
         className="map-canvas transition-opacity duration-700"
-        style={{ opacity: engine ? 1 : 0 }}
+        style={{ opacity: shown ? 1 : 0 }}
         tabIndex={0}
         role="application"
         aria-roledescription={t('mapa')}
@@ -420,11 +430,11 @@ function useOverlay(engine: MapEngine | null, key: string, url: string, on: bool
         </p>
       )}
       {/* La regla de escala: solo donde hay sitio y fuera de la partida. */}
-      {engine && wideScreen && !playing && <ScaleRuler engine={engine} />}
-      {engine && live && <RealTimeMarkers engine={engine} sun={sun} moon={moon} layers={layers} showUser={!playing} />}
-      {engine && satellites && <SatelliteLabels engine={engine} />}
-      {engine && satellites && <SatelliteCard engine={engine} canvas={canvasRef.current} />}
-      {engine && labels.map((label) => <Pin key={label.key} engine={engine} atlas={atlas} label={label} />)}
+      {shown && wideScreen && !playing && <ScaleRuler engine={shown} />}
+      {shown && live && <RealTimeMarkers engine={shown} sun={sun} moon={moon} layers={layers} showUser={!playing} />}
+      {shown && satellites && <SatelliteLabels engine={shown} />}
+      {shown && satellites && <SatelliteCard engine={shown} canvas={canvasRef.current} />}
+      {shown && labels.map((label) => <Pin key={label.key} engine={shown} atlas={atlas} label={label} />)}
       {toon && (
         <Suspense fallback={null}>
           {viewMode === 'flat' && <ToonSaucer animated={!reducedMotion} />}

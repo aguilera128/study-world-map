@@ -76,19 +76,24 @@ function worldIn(lang) {
 
 // ───────────────────────── plantilla común ─────────────────────────
 
+// El tema de noche: el del sistema o, si se eligió uno en la aplicación, ese (public/tema.js).
+const NIGHT = (root) =>
+  `${root} { --paper:#0d1520; --surface:#162231; --ink:#efe7d6; --soft:#b3bcc7; --rule:rgb(239 231 214/.15); --accent:#ff7654; --on-accent:#1d0d08; color-scheme:dark; }`;
+
 const CSS = `
     :root { --paper:#f1eadb; --surface:#faf6ec; --ink:#1b2a3a; --soft:#485868; --rule:rgb(27 42 58/.16); --accent:#d5462a; --on-accent:#fff7ee; color-scheme:light; }
-    @media (prefers-color-scheme: dark) { :root { --paper:#0d1520; --surface:#162231; --ink:#efe7d6; --soft:#b3bcc7; --rule:rgb(239 231 214/.15); --accent:#ff7654; --on-accent:#1d0d08; color-scheme:dark; } }
+    ${NIGHT(':root[data-theme=night]')}
+    @media (prefers-color-scheme: dark) { ${NIGHT(':root:not([data-theme=paper])')} }
     * { box-sizing: border-box; }
-    body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.6 "Atkinson Hyperlegible Next Variable",system-ui,-apple-system,"Segoe UI",sans-serif; }
     main { max-width:58rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
     main.prose { max-width:44rem; }
-    h1,h2,h3 { font-family:Besley,Georgia,"Times New Roman",serif; line-height:1.15; }
+    h1,h2,h3 { font-family:"Besley Variable",Georgia,"Times New Roman",serif; line-height:1.15; }
     h1,h2 { hyphens:auto; overflow-wrap:break-word; }
     h1 { font-size:clamp(2rem,5vw,3rem); margin:1.5rem 0 .75rem; }
     h2 { font-size:1.6rem; margin:2.5rem 0 .75rem; }
     h3 { font-size:1.2rem; margin:1.75rem 0 .5rem; }
-    .count { font:600 .8rem system-ui,sans-serif; color:var(--soft); letter-spacing:.06em; text-transform:uppercase; }
+    .count { font-weight:600; font-size:.8rem; color:var(--soft); letter-spacing:.06em; text-transform:uppercase; }
     a { color:var(--accent); }
     .brand { display:inline-flex; align-items:center; gap:.5rem; color:var(--ink); font-weight:700; text-decoration:none; }
     .lead { font-size:1.125rem; color:var(--soft); max-width:42rem; }
@@ -146,7 +151,10 @@ function page({ lang = 'es', path, alternates = { [lang]: path }, title, descrip
   <meta property="og:locale" content="${T.locale}" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="theme-color" content="#f1eadb" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1eadb" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1520" />
+  <script src="/tema.js"></script>
+  <link rel="stylesheet" href="/fonts.css" />
   <script src="/consent.js" data-gtm="${GTM_ID}" defer></script>${jsonLd ? `\n  <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
   <style>${CSS}
   </style>

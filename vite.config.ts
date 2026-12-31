@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
@@ -38,6 +38,32 @@ function preloadCritical(): Plugin {
             .map((file) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${file}" />`),
         ];
         return html.replace('</head>', `    ${tags.join('\n    ')}\n  </head>`);
+      },
+    },
+  };
+}
+
+/**
+ * /fonts.css: las letras de la marca para las páginas estáticas y el 404, que no pasan por Vite. Apunta
+ * a los mismos ficheros con hash que usa la aplicación, así que no se descargan dos veces. En desarrollo
+ * no existe: esas páginas se revisan con el build.
+ */
+function pageFonts(): Plugin {
+  return {
+    name: 'page-fonts',
+    apply: 'build',
+    generateBundle: {
+      order: 'post',
+      handler(_, bundle) {
+        const source = ['besley', 'atkinson-hyperlegible-next']
+          .map((font) => readFileSync(`node_modules/@fontsource-variable/${font}/wght.css`, 'utf8'))
+          .join('\n')
+          .replace(/\.\/files\/([\w-]+)\.woff2/g, (_, name: string) => {
+            const file = Object.keys(bundle).find((f) => f.startsWith(`assets/${name}-`) && f.endsWith('.woff2'));
+            if (!file) throw new Error(`Falta la tipografía ${name} en el build.`);
+            return `/${file}`;
+          });
+        this.emitFile({ type: 'asset', fileName: 'fonts.css', source });
       },
     },
   };
@@ -90,7 +116,7 @@ function devWeather(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), siteVars(loadEnv(mode, process.cwd(), 'VITE_')), preloadCritical(), devWeather()],
+  plugins: [react(), tailwindcss(), siteVars(loadEnv(mode, process.cwd(), 'VITE_')), preloadCritical(), pageFonts(), devWeather()],
   // Los hilos aparte salen como módulos (el de la malla ya se crea con type: 'module'). Hace falta
   // por satellite.js: trae una versión WebAssembly con hilos que no se usa, pero Vite la empaqueta
   // igual, y en el formato clásico no se puede.

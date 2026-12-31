@@ -33,13 +33,31 @@ function Loading({ error }: { error: string | null }) {
           </button>
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-4 text-ink">
-          <div className="animate-[spin_2.4s_cubic-bezier(0.6,0,0.4,1)_infinite]">
-            <Logo size={52} />
-          </div>
-          <p className="label">{t('Desplegando el atlas…')}</p>
-        </div>
+        <Unfolding />
       )}
+    </div>
+  );
+}
+
+function Unfolding() {
+  return (
+    <div className="flex flex-col items-center gap-4 text-center text-ink">
+      <div className="animate-[spin_2.4s_cubic-bezier(0.6,0,0.4,1)_infinite]">
+        <Logo size={52} />
+      </div>
+      <p className="label">{t('Desplegando el atlas…')}</p>
+    </div>
+  );
+}
+
+/** En el hueco del mapa, mientras se prepara. Con retardo: en un equipo rápido no llega a salir. */
+function MapPending() {
+  const pending = useApp((s) => s.mapPending);
+  const pad = useApp((s) => s.pad);
+  if (!pending) return null;
+  return (
+    <div role="status" className="map-pending pointer-events-none fixed z-10 grid place-items-center" style={pad}>
+      <Unfolding />
     </div>
   );
 }
@@ -86,6 +104,7 @@ export default function App() {
             <MapCanvas key={atlas.map} />
           </Suspense>
         )}
+        {atlas && <MapPending />}
         <div className="grain" />
 
         {atlas ? (
